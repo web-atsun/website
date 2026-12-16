@@ -107,6 +107,24 @@
     background: linear-gradient(180deg, #38bdf8, #34d399);
   }
 
+  /* ===== لوگوی ATSUN بالا سمت چپ ===== */
+  .atsun-logo {
+    direction: ltr;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 5px 13px 4px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(28, 53, 94, 0.08);
+    flex: none;
+  }
+  .atsun-logo svg {
+    display: block;
+    height: 27px;
+    width: auto;
+  }
+
   .svg-wrap {
     width: 100%;
     overflow-x: auto;
@@ -333,6 +351,7 @@
     .app { padding: 14px 12px 26px; }
     .stage-topbar { padding: 12px 14px 4px; }
     .switch-bar { padding: 14px 14px 6px; }
+    .atsun-logo svg { height: 22px; }
   }
 </style>
 </head>
@@ -355,7 +374,28 @@
   <!-- ===== Stage ===== -->
   <section class="stage">
     <div class="stage-topbar">
+      <!-- متن سمت راست -->
       <div class="stage-title">عملکرد سیستم برق اضطراری</div>
+
+      <!-- لوگوی ATSUN بالا سمت چپ -->
+      <div class="atsun-logo" aria-label="ATSUN">
+        <svg viewBox="0 0 480 112" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#1C355E">
+            <!-- A -->
+            <path d="M 10 96 L 45 14 H 67 L 102 96 H 82 L 56 34 L 30 96 Z"/>
+            <!-- T -->
+            <path d="M 112 14 H 188 V 32 H 160 V 96 H 140 V 32 H 112 Z"/>
+            <!-- S -->
+            <path d="M 276 14 L 258 32 H 222 C 216 32 214 35 214 39 C 214 43 216 46 222 46 H 244 C 266 46 278 56 278 71 C 278 86 266 96 244 96 H 198 L 216 78 H 242 C 252 78 258 75 258 71 C 258 67 252 64 242 64 H 220 C 202 64 194 54 194 39 C 194 24 204 14 224 14 Z"/>
+            <!-- U -->
+            <path d="M 286 14 H 306 V 68 C 306 75 310 78 318 78 H 340 C 348 78 352 75 352 68 V 14 H 372 V 70 C 372 87 360 96 340 96 H 318 C 298 96 286 87 286 70 Z"/>
+            <!-- N -->
+            <path d="M 380 14 H 402 L 448 72 V 14 H 468 V 96 H 446 L 400 38 V 96 H 380 Z"/>
+          </g>
+          <!-- خط مورب سفید روی N مطابق لوگو -->
+          <line x1="387" y1="10" x2="461" y2="100" stroke="#ffffff" stroke-width="4.5"/>
+        </svg>
+      </div>
     </div>
 
     <div class="svg-wrap">
