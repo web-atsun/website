@@ -1,160 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coming Soon</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-    }
-
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      background: #0a0a1a;
-      background-image:
-        radial-gradient(circle at 20% 30%, rgba(120, 80, 255, 0.35), transparent 55%),
-        radial-gradient(circle at 80% 70%, rgba(0, 200, 255, 0.30), transparent 55%),
-        radial-gradient(circle at 50% 50%, rgba(255, 60, 160, 0.18), transparent 60%);
-      background-size: 200% 200%;
-      animation: bgMove 18s ease-in-out infinite;
-      font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* لایه نورهای شناور پس‌زمینه */
-    body::before,
-    body::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
-    body::before {
-      width: 45vmin;
-      height: 45vmin;
-      background: #7b5cff;
-      top: -10vmin;
-      left: -10vmin;
-      animation: float1 14s ease-in-out infinite;
-    }
-
-    body::after {
-      width: 40vmin;
-      height: 40vmin;
-      background: #00c8ff;
-      bottom: -10vmin;
-      right: -10vmin;
-      animation: float2 16s ease-in-out infinite;
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      padding: 2rem;
-    }
-
-    .title {
-      font-size: clamp(3rem, 12vw, 9rem);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      background: linear-gradient(
-        120deg,
-        #ffffff 0%,
-        #a78bfa 25%,
-        #38bdf8 50%,
-        #f472b6 75%,
-        #ffffff 100%
-      );
-      background-size: 300% 300%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      animation: gradientShift 8s ease infinite, glowPulse 3.5s ease-in-out infinite;
-      text-shadow: 0 0 40px rgba(140, 120, 255, 0.35);
-      user-select: none;
-    }
-
-    .subtitle {
-      margin-top: 1.5rem;
-      font-size: clamp(0.9rem, 2.2vw, 1.3rem);
-      color: rgba(255, 255, 255, 0.65);
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      font-weight: 300;
-      animation: fadeIn 2s ease both;
-    }
-
-    /* خط تزئینی زیر متن */
-    .divider {
-      margin: 2rem auto 0;
-      width: min(320px, 70vw);
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, transparent, #a78bfa, #38bdf8, transparent);
-      background-size: 200% 100%;
-      animation: gradientShift 4s linear infinite;
-      opacity: 0.9;
-    }
-
-    @keyframes bgMove {
-      0%, 100% { background-position: 0% 50%; }
-      50%      { background-position: 100% 50%; }
-    }
-
-    @keyframes gradientShift {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    @keyframes glowPulse {
-      0%, 100% { filter: drop-shadow(0 0 18px rgba(140, 120, 255, 0.45)); }
-      50%      { filter: drop-shadow(0 0 42px rgba(56, 189, 248, 0.75)); }
-    }
-
-    @keyframes float1 {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50%      { transform: translate(6vmin, 8vmin) scale(1.15); }
-    }
-
-    @keyframes float2 {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50%      { transform: translate(-7vmin, -6vmin) scale(1.1); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* احترام به کاربرانی که انیمیشن کمتر می‌خواهند */
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071426">
+<title>ATSUN | انرژی خورشیدی</title>
+<style>
+  :root { --navy:#1c3464; --deep:#071426; --gold:#f4bd55; --white:#f7f9fc; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100vh; display:grid; place-items:center; overflow:hidden;
+    color:var(--white); font-family:Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(33,74,126,.34), transparent 48%),
+      linear-gradient(145deg,#06101e 0%,#0b1d35 55%,#071426 100%);
+  }
+  .scene { width:min(1100px,92vw); text-align:center; position:relative; padding:70px 0; }
+  .sun {
+    width:330px; height:330px; border:1px solid rgba(244,189,85,.13);
+    border-radius:50%; position:absolute; left:50%; top:50%;
+    transform:translate(-50%,-56%); pointer-events:none;
+    box-shadow:0 0 90px rgba(244,189,85,.06), inset 0 0 70px rgba(244,189,85,.035);
+    animation:breathe 5s ease-in-out infinite;
+  }
+  .sun:before,.sun:after { content:""; position:absolute; inset:22px; border:1px dashed rgba(244,189,85,.17); border-radius:50%; }
+  .sun:after { inset:-24px; border-style:solid; opacity:.45; }
+  .logo-frame {
+    position:relative; width:min(900px,88vw); margin:0 auto;
+    filter:drop-shadow(0 12px 28px rgba(0,0,0,.32));
+    clip-path:inset(0 100% 0 0); animation:reveal 1.7s cubic-bezier(.2,.8,.2,1) .35s forwards;
+  }
+  svg { width:100%; height:auto; display:block; overflow:visible; }
+  .logo-shape { fill:#fff; }
+  .shine { fill:url(#shine); opacity:.9; mask:url(#logoMask); animation:sweep 2.1s ease-in-out 1.75s both; }
+  .tagline { margin-top:34px; font-size:clamp(12px,1.5vw,16px); letter-spacing:.32em; color:#b8c7db; opacity:0; animation:rise .8s ease 1.35s forwards; }
+  .line { width:78px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:24px auto 0; opacity:0; animation:rise .8s ease 1.6s forwards; }
+  .caption { margin-top:26px; color:rgba(224,233,245,.56); font-size:11px; letter-spacing:.18em; opacity:0; animation:rise .8s ease 1.85s forwards; }
+  .spark { position:absolute; width:4px; height:4px; border-radius:50%; background:var(--gold); box-shadow:0 0 14px 3px rgba(244,189,85,.55); opacity:0; }
+  .s1 { top:18%; left:16%; animation:twinkle 3s 1.5s infinite; }
+  .s2 { top:72%; right:13%; animation:twinkle 3.8s 2s infinite; }
+  .s3 { top:25%; right:19%; animation:twinkle 4.2s 2.5s infinite; }
+  @keyframes reveal { to { clip-path:inset(0 0 0 0); } }
+  @keyframes sweep { 0% { transform:translateX(-115%); } 100% { transform:translateX(115%); } }
+  @keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes breathe { 0%,100% { opacity:.55; transform:translate(-50%,-56%) scale(.96); } 50% { opacity:1; transform:translate(-50%,-56%) scale(1.04); } }
+  @keyframes twinkle { 0%,100% { opacity:0; transform:scale(.5); } 50% { opacity:.9; transform:scale(1.4); } }
+  @media (prefers-reduced-motion:reduce) {
+    *,*:before,*:after { animation:none!important; }
+    .logo-frame { clip-path:none; } .tagline,.line,.caption { opacity:1; }
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1 class="title">Coming Soon</h1>
-    <div class="divider"></div>
-    <p class="subtitle">Davood Kianpour</p>
+<main class="scene" aria-label="ATSUN">
+  <div class="sun"></div>
+  <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>
+  <div class="logo-frame">
+    <svg viewBox="0 0 898 214" role="img" aria-labelledby="logoTitle">
+      <title id="logoTitle">ATSUN</title>
+      <defs>
+        <mask id="logoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="898" height="214">
+          <rect width="898" height="214" fill="black"/>
+          <path d="M 24,188 L 24,189 L 67,189 L 85,157 L 87,155 L 87,153 L 101,130 L 104,123 L 106,121 L 116,101 L 127,83 L 127,81 L 130,76 L 133,74 L 147,102 L 147,104 L 154,117 L 154,119 L 160,129 L 160,131 L 166,142 L 166,144 L 184,180 L 184,182 L 188,189 L 228,189 L 153,32 L 117,32 L 90,77 L 88,82 L 81,92 L 72,109 L 68,114 L 66,119 L 62,124 L 60,129 L 56,134 L 54,139 L 50,144 L 48,149 Z M 194,32 L 194,68 L 251,68 L 253,70 L 252,71 L 253,72 L 253,84 L 252,85 L 252,100 L 253,101 L 253,115 L 252,116 L 252,119 L 253,120 L 253,190 L 254,189 L 287,189 L 287,69 L 288,68 L 346,68 L 346,60 L 347,59 L 346,41 L 347,40 L 347,33 L 346,32 Z M 375,41 L 367,49 L 363,55 L 358,68 L 358,73 L 357,74 L 358,92 L 360,96 L 360,99 L 367,111 L 375,119 L 381,123 L 396,128 L 463,128 L 468,130 L 472,134 L 474,139 L 474,142 L 472,147 L 467,152 L 464,153 L 367,153 L 350,189 L 471,189 L 481,186 L 492,179 L 501,168 L 507,152 L 507,132 L 504,122 L 498,111 L 488,101 L 482,97 L 467,92 L 400,92 L 397,91 L 392,86 L 391,84 L 391,76 L 396,70 L 400,68 L 489,68 L 508,32 L 396,32 L 395,33 L 388,34 Z M 523,32 L 523,148 L 528,164 L 537,176 L 546,183 L 552,186 L 562,189 L 643,189 L 650,187 L 660,182 L 672,171 L 677,163 L 681,150 L 681,32 L 646,32 L 646,142 L 644,146 L 639,151 L 634,153 L 571,153 L 566,151 L 561,146 L 559,142 L 559,32 Z M 702,99 L 702,189 L 703,190 L 712,190 L 713,189 L 736,189 L 737,190 L 738,187 L 738,137 L 707,103 Z M 702,39 L 702,91 L 742,134 L 784,182 L 791,189 L 831,189 L 832,190 L 840,189 L 813,158 Z M 703,32 L 725,57 L 803,140 L 847,189 L 858,189 L 858,185 L 859,184 L 859,181 L 858,180 L 858,145 L 859,144 L 859,41 L 858,40 L 858,32 L 822,32 L 822,114 L 821,115 L 747,32 Z" fill="white"/>
+        </mask>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".48" stop-color="#fff" stop-opacity=".95"/>
+          <stop offset="1" stop-color="#f4bd55" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="logo-shape" d="M 24,188 L 24,189 L 67,189 L 85,157 L 87,155 L 87,153 L 101,130 L 104,123 L 106,121 L 116,101 L 127,83 L 127,81 L 130,76 L 133,74 L 147,102 L 147,104 L 154,117 L 154,119 L 160,129 L 160,131 L 166,142 L 166,144 L 184,180 L 184,182 L 188,189 L 228,189 L 153,32 L 117,32 L 90,77 L 88,82 L 81,92 L 72,109 L 68,114 L 66,119 L 62,124 L 60,129 L 56,134 L 54,139 L 50,144 L 48,149 Z M 194,32 L 194,68 L 251,68 L 253,70 L 252,71 L 253,72 L 253,84 L 252,85 L 252,100 L 253,101 L 253,115 L 252,116 L 252,119 L 253,120 L 253,190 L 254,189 L 287,189 L 287,69 L 288,68 L 346,68 L 346,60 L 347,59 L 346,41 L 347,40 L 347,33 L 346,32 Z M 375,41 L 367,49 L 363,55 L 358,68 L 358,73 L 357,74 L 358,92 L 360,96 L 360,99 L 367,111 L 375,119 L 381,123 L 396,128 L 463,128 L 468,130 L 472,134 L 474,139 L 474,142 L 472,147 L 467,152 L 464,153 L 367,153 L 350,189 L 471,189 L 481,186 L 492,179 L 501,168 L 507,152 L 507,132 L 504,122 L 498,111 L 488,101 L 482,97 L 467,92 L 400,92 L 397,91 L 392,86 L 391,84 L 391,76 L 396,70 L 400,68 L 489,68 L 508,32 L 396,32 L 395,33 L 388,34 Z M 523,32 L 523,148 L 528,164 L 537,176 L 546,183 L 552,186 L 562,189 L 643,189 L 650,187 L 660,182 L 672,171 L 677,163 L 681,150 L 681,32 L 646,32 L 646,142 L 644,146 L 639,151 L 634,153 L 571,153 L 566,151 L 561,146 L 559,142 L 559,32 Z M 702,99 L 702,189 L 703,190 L 712,190 L 713,189 L 736,189 L 737,190 L 738,187 L 738,137 L 707,103 Z M 702,39 L 702,91 L 742,134 L 784,182 L 791,189 L 831,189 L 832,190 L 840,189 L 813,158 Z M 703,32 L 725,57 L 803,140 L 847,189 L 858,189 L 858,185 L 859,184 L 859,181 L 858,180 L 858,145 L 859,144 L 859,41 L 858,40 L 858,32 L 822,32 L 822,114 L 821,115 L 747,32 Z"/>
+      <rect class="shine" x="-900" y="0" width="900" height="214"/>
+    </svg>
   </div>
+  <div class="tagline">SOLAR ENERGY • POWERING THE FUTURE</div>
+  <div class="line"></div>
+  <div class="caption">ATSUN — CLEAN ENERGY SOLUTIONS</div>
+</main>
 </body>
 </html>
