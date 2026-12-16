@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عملکرد سیستم برق اضطراری</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f141b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 520px at 18% 0%, rgba(56, 189, 248, 0.10), transparent 60%),
+      radial-gradient(820px 520px at 86% 12%, rgba(251, 191, 36, 0.08), transparent 60%),
+      radial-gradient(720px 520px at 50% 100%, rgba(52, 211, 153, 0.06), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 38px 38px;
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 82%);
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 82%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 26px 22px 40px;
+  }
+
+  /* ---------- Header ---------- */
+  .top-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 16px;
+  }
+  .logo-box {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    box-shadow: 0 10px 26px rgba(14, 165, 233, 0.32);
+    color: #04151f;
+    flex: none;
+  }
+  h1 {
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+  }
+  .subtitle {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 500;
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, rgba(26, 33, 46, 0.88), rgba(17, 23, 33, 0.92));
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 22px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+  }
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 18px 6px;
+  }
+  .stage-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-title::before {
+    content: "";
+    width: 4px; height: 16px; border-radius: 4px;
+    background: linear-gradient(180deg, #38bdf8, #34d399);
+  }
+
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 2px 6px 0;
+  }
+  #schematic {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 520px;
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  }
+
+  /* ---------- SVG styles ---------- */
+  .wire-base {
+    fill: none;
+    stroke: #334155;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .wire-glow {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.35s ease, stroke 0.35s ease;
+  }
+  .wire-flow {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.45;
+    transition: stroke 0.35s ease, opacity 0.35s ease;
+  }
+  .wire-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .grid-cut-badge {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .grid-cut-badge rect {
+    fill: rgba(69, 10, 10, 0.94);
+    stroke: #ef4444;
+    stroke-width: 1.2;
+  }
+  .grid-cut-badge text {
+    fill: #fca5a5;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .node-box {
+    fill: rgba(23, 30, 42, 0.95);
+    stroke: #475569;
+    stroke-width: 1.6;
+    transition: stroke 0.4s ease;
+  }
+  .node-glow {
+    fill: none;
+    stroke: #38bdf8;
+    stroke-width: 11;
+    opacity: 0;
+    transition: opacity 0.4s ease, stroke 0.4s ease;
+  }
+  .node.active .node-box { stroke-width: 2.2; }
+  .node-icon { color: #94a3b8; transition: color 0.4s ease; }
+  .node-title {
+    fill: #f8fafc;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    user-select: none;
+  }
+  .node-subtitle {
+    fill: #94a3b8;
+    font-size: 13px;
+    font-weight: 500;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .node-status {
+    font-size: 12.3px;
+    font-weight: 700;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .status-dot { transition: fill 0.35s ease; }
+  .dot-ring {
+    fill: none;
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node.active .dot-ring {
+    animation: dotPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes dotPing {
+    0% { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+  .bat-bar-bg {
+    fill: #0b1220;
+    stroke: #334155;
+    stroke-width: 1.2;
+  }
+  .bat-bar-fill { transition: fill 0.35s ease; }
+  .bat-pct {
+    fill: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.92);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    letter-spacing: 0.4px;
+    user-select: none;
+  }
+
+  /* ===== انیمیشن اینورتر فقط روی filter (بدون transform/scale) ===== */
+  #node-inverter.switching {
+    animation: invSwitch 0.58s ease-out;
+  }
+  @keyframes invSwitch {
+    0%   { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+    35%  { filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.9)); }
+    100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+  }
+
+  /* ---------- Switch Bar ---------- */
+  .switch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px 18px 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.08);
+    margin-top: 2px;
+  }
+  .sw-text {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5b6b80;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    user-select: none;
+  }
+  .sw-text.on {
+    color: #34d399;
+    text-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+  }
+  .sw-text.off {
+    color: #f87171;
+    text-shadow: 0 0 14px rgba(248, 113, 113, 0.55);
+  }
+  .power-switch {
+    direction: ltr;
+    width: 80px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.85);
+    position: relative;
+    cursor: pointer;
+    padding: 0;
+    flex: none;
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+  }
+  .power-switch:focus-visible {
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
+  }
+  .power-switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: transform 0.32s cubic-bezier(0.3, 1.45, 0.5, 1), background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .power-switch[aria-checked="true"] {
+    background: rgba(52, 211, 153, 0.20);
+    border-color: rgba(52, 211, 153, 0.65);
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.22), inset 0 0 14px rgba(52, 211, 153, 0.16);
+  }
+  .power-switch[aria-checked="true"] .knob {
+    transform: translateX(40px);
+    background: #34d399;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+  }
+  .power-switch[aria-checked="false"] {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.55);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.16), inset 0 0 14px rgba(239, 68, 68, 0.10);
+  }
+  .power-switch[aria-checked="false"] .knob {
+    transform: translateX(0);
+    background: #f87171;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+  }
+
+  .caption {
+    text-align: center;
+    font-size: 12.6px;
+    line-height: 1.8;
+    font-weight: 600;
+    color: #9db0c6;
+    padding: 2px 18px 16px;
+    transition: color 0.3s ease;
+    min-height: 42px;
+  }
+  .caption.normal { color: #6ee7b7; }
+  .caption.outage { color: #fcd34d; }
+  .caption.depleted { color: #fca5a5; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    .app { padding: 14px 12px 26px; }
+    .stage-topbar { padding: 12px 14px 4px; }
+    .switch-bar { padding: 14px 14px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== Header ===== -->
+  <header class="top-header">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+        <path d="M13 2L4.2 13.4H10.6L9.2 22L19 9.8H12.3L13 2Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>سیستم برق پشتیبان (Backup Power)</h1>
+      <div class="subtitle">شماتیک و شبیه‌سازی جریان انرژی در دو حالت وصل و قطع شبکه</div>
+    </div>
+  </header>
+
+  <!-- ===== Stage ===== -->
+  <section class="stage">
+    <div class="stage-topbar">
+      <div class="stage-title">عملکرد سیستم برق اضطراری</div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="schematic" viewBox="0 0 1000 500" role="img" aria-label="شماتیک سیستم برق پشتیبان شامل شبکه، اینورتر، باتری و مصرف‌کننده">
+        <defs>
+          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.10"/>
+            <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.04"/>
+            <stop offset="100%" stop-color="#0f141b" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="rgba(148,163,184,0.10)"/>
+          </pattern>
+          <linearGradient id="batGradCharge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+          <linearGradient id="batGradDischarge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+          <linearGradient id="batGradFull" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+          <filter id="pGlow" x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation="2.6" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- پس‌زمینه داخلی -->
+        <rect x="0" y="0" width="1000" height="500" fill="url(#dotGrid)"/>
+        <ellipse cx="500" cy="235" rx="440" ry="215" fill="url(#centerGlow)"/>
+
+        <!-- ===== Wires ===== -->
+        <g id="wires-layer">
+          <!-- Grid -> Inverter -->
+          <path id="wire-grid-inv" class="wire-base" d="M 295 155 L 390 155"/>
+          <path id="wire-grid-inv-glow" class="wire-glow" d="M 295 155 L 390 155"/>
+          <path id="wire-grid-inv-flow" class="wire-flow" d="M 295 155 L 390 155"/>
+          <g id="particles-grid-inv" class="particles-group"></g>
+
+          <!-- Inverter -> User -->
+          <path id="wire-inv-user" class="wire-base" d="M 610 155 L 705 155"/>
+          <path id="wire-inv-user-glow" class="wire-glow" d="M 610 155 L 705 155"/>
+          <path id="wire-inv-user-flow" class="wire-flow" d="M 610 155 L 705 155"/>
+          <g id="particles-inv-user" class="particles-group"></g>
+
+          <!-- Inverter <-> Battery -->
+          <path id="wire-inv-bat" class="wire-base" d="M 500 225 L 500 310"/>
+          <path id="wire-inv-bat-glow" class="wire-glow" d="M 500 225 L 500 310"/>
+          <path id="wire-inv-bat-flow" class="wire-flow" d="M 500 225 L 500 310"/>
+          <g id="particles-inv-bat" class="particles-group"></g>
+        </g>
+
+        <!-- ===== Wire Labels ===== -->
+        <g id="wire-labels" font-family="Vazirmatn, Tahoma, sans-serif" font-weight="700" text-anchor="middle">
+          <text id="label-grid-wire" class="wire-label" x="342.5" y="141" fill="#38bdf8">ورودی شبکه</text>
+          <text id="label-user-wire" class="wire-label" x="657.5" y="141" fill="#34d399">خروجی AC</text>
+          <text id="label-bat-wire" class="wire-label" x="514" y="272" text-anchor="start" fill="#facc15">در حال شارژ</text>
+        </g>
+
+        <!-- برچسب قطع شبکه -->
+        <g id="grid-cut-badge" class="grid-cut-badge">
+          <rect x="318" y="162" width="49" height="22" rx="11"/>
+          <text x="342.5" y="177" text-anchor="middle">قطع</text>
+        </g>
+
+        <!-- ===== Nodes ===== -->
+
+        <!-- Grid -->
+        <g id="node-grid" class="node" transform="translate(75, 85)">
+          <rect class="node-glow" x="0" y="0" width="220" height="140" rx="18"/>
+          <rect class="node-box" x="0" y="0" width="220" height="140" rx="18"/>
+          <circle class="dot-ring" cx="198" cy="20" r="5.5"/>
+          <circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90, 12)">
+            <path d="M20 4 L13 35 M20 4 L27 35 M10 13 H30 M7 21 H33 M14 35 H26 M15 13 L20 35 M25 13 L20 35"
+                  fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">Grid</text>
+          <text class="node-subtitle" x="110" y="99" text-anchor="middle">شبکه برق شهر</text>
+          <text class="node-status" x="110" y="121" text-anchor="middle">متصل به شبکه</text>
+        </g>
+
+        <!-- Inverter -->
+        <g id="node-inverter" class="node" transform="translate(390, 85)">
+          <rect class="node-glow" x="0" y="0" width="220" height="140" rx="18"/>
+          <rect class="node-box" x="0" y="0" width="220" height="140" rx="18"/>
+          <circle class="dot-ring" cx="198" cy="20" r="5.5"/>
+          <circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90, 12)">
+            <rect x="4" y="9" width="32" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M9 20 C11.5 13 14.5 13 17 20 C19.5 27 22.5 27 25 20 C27 14.5 29 14.5 31 19"
+                  fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">Inverter</text>
+          <text class="node-subtitle" x="110" y="99" text-anchor="middle">اینورتر / شارژر</text>
+          <text class="node-status" x="110" y="121" text-anchor="middle">حالت عادی</text>
+        </g>
+
+        <!-- User -->
+        <g id="node-user" class="node" transform="translate(705, 85)">
+          <rect class="node-glow" x="0" y="0" width="220" height="140" rx="18"/>
+          <rect class="node-box" x="0" y="0" width="220" height="140" rx="18"/>
+          <circle class="dot-ring" cx="198" cy="20" r="5.5"/>
+          <circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90, 12)">
+            <path d="M5 20 L20 7 L35 20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 18.5 V33 H30.5 V18.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21.5 13.5 L16.5 22.5 H20.5 L18 31 L25.5 20.5 H21 L23.8 13.5 Z" fill="currentColor"/>
+          </g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">User</text>
+          <text class="node-subtitle" x="110" y="99" text-anchor="middle">مصرف‌کننده</text>
+          <text class="node-status" x="110" y="121" text-anchor="middle">تغذیه از شبکه</text>
+        </g>
+
+        <!-- Battery -->
+        <g id="node-battery" class="node" transform="translate(390, 310)">
+          <rect class="node-glow" x="0" y="0" width="220" height="140" rx="18"/>
+          <rect class="node-box" x="0" y="0" width="220" height="140" rx="18"/>
+          <circle class="dot-ring" cx="198" cy="20" r="5.5"/>
+          <circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90, 8)">
+            <rect x="3" y="10" width="31" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <rect x="35.5" y="15.5" width="3.5" height="9" rx="1.2" fill="currentColor"/>
+            <path d="M21 13.5 L16.2 21 H20.2 L17.6 27 L24.2 19.2 H20.2 L22.8 13.5 Z" fill="currentColor"/>
+          </g>
+          <text class="node-title" x="110" y="66" text-anchor="middle">Battery</text>
+          <text id="bat-subtitle" class="node-subtitle" x="110" y="85" text-anchor="middle">در حال شارژ</text>
+          <rect class="bat-bar-bg" x="22" y="95" width="176" height="24" rx="8"/>
+          <rect id="bat-fill" class="bat-bar-fill" x="25" y="98" width="136" height="18" rx="5" fill="url(#batGradCharge)"/>
+          <text id="bat-pct" class="bat-pct" x="110" y="112" text-anchor="middle">80%</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ===== کلید روشن/خاموش شبکه ===== -->
+    <div class="switch-bar">
+      <span class="sw-text on" id="lbl-on">وصل</span>
+      <button type="button" id="powerSwitch" class="power-switch" role="switch" aria-checked="true" aria-label="کلید برق شبکه">
+        <span class="knob"></span>
+      </button>
+      <span class="sw-text" id="lbl-off">قطع</span>
+    </div>
+    <div id="caption" class="caption normal">شبکه متصل است — بار از شبکه تغذیه می‌شود و باتری در حال شارژ است.</div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  /* ================= DOM refs ================= */
+  const powerSwitch = document.getElementById('powerSwitch');
+  const lblOn = document.getElementById('lbl-on');
+  const lblOff = document.getElementById('lbl-off');
+  const caption = document.getElementById('caption');
+
+  const batFillEl = document.getElementById('bat-fill');
+  const batPctEl = document.getElementById('bat-pct');
+  const gridCutBadge = document.getElementById('grid-cut-badge');
+  const labelGridWire = document.getElementById('label-grid-wire');
+  const labelUserWire = document.getElementById('label-user-wire');
+  const labelBatWire = document.getElementById('label-bat-wire');
+  const invNode = document.getElementById('node-inverter');
+
+  /* ================= Constants ================= */
+  const INITIAL_BATTERY = 80;
+  const CHARGE_RATE = 2.4;      // % بر ثانیه
+  const DISCHARGE_RATE = 1.6;   // % بر ثانیه
+  const LOW_BATTERY = 20;
+
+  /* ================= State ================= */
+  let gridOn = true;
+  let depleted = false;
+  let battery = INITIAL_BATTERY;
+
+  let lastVisualKey = '';
+  let invFlashTimer = 0;
+  let lastTime = 0;
+
+  /* ================= Wire configs ================= */
+  const wireConfigs = [
+    {
+      key: 'gridInv',
+      pathId: 'wire-grid-inv',
+      glowId: 'wire-grid-inv-glow',
+      flowId: 'wire-grid-inv-flow',
+      groupId: 'particles-grid-inv',
+      count: 2, tail: 14, rate: 1.15,
+      particles: []
+    },
+    {
+      key: 'invUser',
+      pathId: 'wire-inv-user',
+      glowId: 'wire-inv-user-glow',
+      flowId: 'wire-inv-user-flow',
+      groupId: 'particles-inv-user',
+      count: 2, tail: 14, rate: 1.15,
+      particles: []
+    },
+    {
+      key: 'invBat',
+      pathId: 'wire-inv-bat',
+      glowId: 'wire-inv-bat-glow',
+      flowId: 'wire-inv-bat-flow',
+      groupId: 'particles-inv-bat',
+      count: 2, tail: 12, rate: 1.0,
+      particles: []
+    }
+  ];
+
+  function initParticles() {
+    wireConfigs.forEach(function (w) {
+      w.pathEl = document.getElementById(w.pathId);
+      w.glowEl = document.getElementById(w.glowId);
+      w.flowEl = document.getElementById(w.flowId);
+      w.groupEl = document.getElementById(w.groupId);
+      w.totalLen = w.pathEl.getTotalLength();
+      w.active = false;
+      w.dir = 1;
+      w.currentColor = '';
+
+      for (let i = 0; i < w.count; i++) {
+        const g = document.createElementNS(SVG_NS, 'g');
+
+        const tail = document.createElementNS(SVG_NS, 'line');
+        tail.setAttribute('stroke-width', '3');
+        tail.setAttribute('stroke-linecap', 'round');
+        tail.setAttribute('stroke-opacity', '0.5');
+
+        const headOuter = document.createElementNS(SVG_NS, 'circle');
+        headOuter.setAttribute('r', '4.2');
+        headOuter.setAttribute('filter', 'url(#pGlow)');
+
+        const headCore = document.createElementNS(SVG_NS, 'circle');
+        headCore.setAttribute('r', '1.6');
+        headCore.setAttribute('fill', '#ffffff');
+        headCore.setAttribute('fill-opacity', '0.9');
+
+        g.appendChild(tail);
+        g.appendChild(headOuter);
+        g.appendChild(headCore);
+        w.groupEl.appendChild(g);
+
+        w.particles.push({
+          g: g,
+          tail: tail,
+          headOuter: headOuter,
+          headCore: headCore,
+          t: (i + 0.5) / w.count
+        });
+      }
+    });
+  }
+
+  function setWireParticleColor(w, color) {
+    if (w.currentColor === color) return;
+    w.currentColor = color;
+    w.particles.forEach(function (p) {
+      p.tail.setAttribute('stroke', color);
+      p.headOuter.setAttribute('fill', color);
+    });
+  }
+
+  function updateParticles(dt) {
+    wireConfigs.forEach(function (w) {
+      if (!w.active) return;
+
+      w.particles.forEach(function (p) {
+        p.t += dt * w.rate;
+        if (p.t >= 1) p.t -= Math.floor(p.t);
+
+        const lenPos = w.dir === 1 ? p.t * w.totalLen : (1 - p.t) * w.totalLen;
+        let tailLenPos = lenPos - w.dir * w.tail;
+        if (tailLenPos < 0) tailLenPos = 0;
+        if (tailLenPos > w.totalLen) tailLenPos = w.totalLen;
+
+        const headPt = w.pathEl.getPointAtLength(lenPos);
+        const tailPt = w.pathEl.getPointAtLength(tailLenPos);
+
+        p.tail.setAttribute('x1', tailPt.x.toFixed(2));
+        p.tail.setAttribute('y1', tailPt.y.toFixed(2));
+        p.tail.setAttribute('x2', headPt.x.toFixed(2));
+        p.tail.setAttribute('y2', headPt.y.toFixed(2));
+
+        p.headOuter.setAttribute('cx', headPt.x.toFixed(2));
+        p.headOuter.setAttribute('cy', headPt.y.toFixed(2));
+
+        p.headCore.setAttribute('cx', headPt.x.toFixed(2));
+        p.headCore.setAttribute('cy', headPt.y.toFixed(2));
+      });
+    });
+  }
+
+  /* ================= Node styling ================= */
+  function styleNode(opts) {
+    const node = document.getElementById(opts.nodeId);
+    if (!node) return;
+
+    const box = node.querySelector('.node-box');
+    const glowRect = node.querySelector('.node-glow');
+    const icon = node.querySelector('.node-icon');
+    const dot = node.querySelector('.status-dot');
+    const ring = node.querySelector('.dot-ring');
+    const status = node.querySelector('.node-status');
+    const subtitle = node.querySelector('.node-subtitle');
+
+    node.classList.toggle('active', !!opts.pulse);
+
+    box.style.stroke = opts.color;
+    glowRect.style.stroke = opts.color;
+    glowRect.style.opacity = opts.glow;
+    icon.style.color = opts.iconColor;
+    dot.style.fill = opts.dotColor;
+    ring.style.stroke = opts.dotColor;
+
+    if (status && opts.statusText !== undefined) {
+      status.textContent = opts.statusText;
+      status.style.fill = opts.statusColor;
+    }
+
+    if (subtitle && opts.subtitleText !== undefined) {
+      subtitle.textContent = opts.subtitleText;
+      subtitle.style.fill = opts.subtitleColor || '#94a3b8';
+    }
+  }
+
+  /* ================= Inverter flash ================= */
+  function triggerInverterFlash() {
+    if (!invNode) return;
+    invNode.classList.remove('switching');
+    void invNode.getBoundingClientRect();
+    invNode.classList.add('switching');
+    invFlashTimer = 0.62;
+  }
+
+  /* ================= Visual sync ================= */
+  function syncVisuals(force) {
+    const loadPowered = gridOn || (!gridOn && !depleted && battery > 0);
+    const batFull = battery >= 99.95;
+    const batLow = !gridOn && !depleted && battery > 0 && battery <= LOW_BATTERY;
+    const mode = depleted ? 'depleted' : (gridOn ? 'normal' : 'outage');
+
+    const key = [gridOn, depleted, loadPowered, batFull, batLow, mode].join('|');
+    if (!force && key === lastVisualKey) return;
+    lastVisualKey = key;
+
+    /* ----- Wire states ----- */
+    let invBatCfg;
+    if (gridOn) {
+      invBatCfg = batFull
+        ? { active: false, color: '#34d399', dir: 1, inactiveColor: '#64748b' }
+        : { active: true, color: '#facc15', dir: 1, inactiveColor: '#64748b' };
+    } else if (loadPowered) {
+      invBatCfg = {
+        active: true,
+        color: batLow ? '#ef4444' : '#fb923c',
+        dir: -1,
+        inactiveColor: '#ef4444'
+      };
+    } else {
+      invBatCfg = { active: false, color: '#ef4444', dir: -1, inactiveColor: '#ef4444' };
+    }
+
+    const wireStates = {
+      gridInv: {
+        active: gridOn,
+        color: '#38bdf8',
+        dir: 1,
+        inactiveColor: '#ef4444'
+      },
+      invUser: {
+        active: loadPowered,
+        color: gridOn ? '#34d399' : '#fbbf24',
+        dir: 1,
+        inactiveColor: '#ef4444'
+      },
+      invBat: invBatCfg
+    };
+
+    wireConfigs.forEach(function (w) {
+      const cfg = wireStates[w.key];
+      w.active = cfg.active;
+      w.dir = cfg.dir;
+
+      w.groupEl.style.display = cfg.active ? '' : 'none';
+
+      if (cfg.active) {
+        w.glowEl.style.stroke = cfg.color;
+        w.glowEl.style.opacity = '0.16';
+        w.flowEl.style.stroke = cfg.color;
+        w.flowEl.style.opacity = '0.58';
+        w.flowEl.style.strokeDasharray = 'none';
+        setWireParticleColor(w, cfg.color);
+      } else {
+        w.glowEl.style.stroke = cfg.inactiveColor;
+        w.glowEl.style.opacity = '0';
+        w.flowEl.style.stroke = cfg.inactiveColor;
+        w.flowEl.style.opacity = '0.45';
+        w.flowEl.style.strokeDasharray = '5 7';
+        setWireParticleColor(w, cfg.inactiveColor);
+      }
+    });
+
+    /* ----- Grid cut badge ----- */
+    gridCutBadge.style.opacity = gridOn ? '0' : '1';
+
+    /* ----- Wire labels ----- */
+    labelGridWire.textContent = gridOn ? 'ورودی شبکه' : 'قطع شبکه';
+    labelGridWire.style.fill = gridOn ? '#38bdf8' : '#f87171';
+
+    labelUserWire.textContent = loadPowered ? 'خروجی AC' : 'قطع خروجی';
+    labelUserWire.style.fill = loadPowered
+      ? (gridOn ? '#34d399' : '#fbbf24')
+      : '#f87171';
+
+    if (gridOn) {
+      labelBatWire.textContent = batFull ? 'آماده' : 'در حال شارژ';
+      labelBatWire.style.fill = batFull ? '#34d399' : '#facc15';
+    } else if (loadPowered) {
+      labelBatWire.textContent = batLow ? 'شارژ کم!' : 'در حال دشارژ';
+      labelBatWire.style.fill = batLow ? '#f87171' : '#fb923c';
+    } else {
+      labelBatWire.textContent = 'تخلیه کامل';
+      labelBatWire.style.fill = '#f87171';
+    }
+
+    /* ----- Grid node ----- */
+    if (gridOn) {
+      styleNode({
+        nodeId: 'node-grid',
+        color: '#38bdf8', glow: 0.24, iconColor: '#7dd3fc',
+        statusText: 'متصل به شبکه', statusColor: '#38bdf8',
+        dotColor: '#38bdf8', pulse: true
+      });
+    } else {
+      styleNode({
+        nodeId: 'node-grid',
+        color: '#ef4444', glow: 0.15, iconColor: '#f87171',
+        statusText: 'قطع شده', statusColor: '#f87171',
+        dotColor: '#ef4444', pulse: false
+      });
+    }
+
+    /* ----- Inverter node ----- */
+    if (gridOn) {
+      styleNode({
+        nodeId: 'node-inverter',
+        color: '#38bdf8', glow: 0.24, iconColor: '#67e8f9',
+        statusText: 'حالت عادی', statusColor: '#38bdf8',
+        dotColor: '#38bdf8', pulse: true
+      });
+    } else if (!depleted) {
+      styleNode({
+        nodeId: 'node-inverter',
+        color: '#fbbf24', glow: 0.27, iconColor: '#fcd34d',
+        statusText: 'روی باتری', statusColor: '#fbbf24',
+        dotColor: '#fbbf24', pulse: true
+      });
+    } else {
+      styleNode({
+        nodeId: 'node-inverter',
+        color: '#ef4444', glow: 0.15, iconColor: '#f87171',
+        statusText: 'خاموش (بدون باتری)', statusColor: '#f87171',
+        dotColor: '#ef4444', pulse: false
+      });
+    }
+
+    /* ----- User node ----- */
+    if (loadPowered && gridOn) {
+      styleNode({
+        nodeId: 'node-user',
+        color: '#34d399', glow: 0.24, iconColor: '#6ee7b7',
+        statusText: 'تغذیه از شبکه', statusColor: '#34d399',
+        dotColor: '#34d399', pulse: true
+      });
+    } else if (loadPowered && !gridOn) {
+      styleNode({
+        nodeId: 'node-user',
+        color: '#fbbf24', glow: 0.27, iconColor: '#fcd34d',
+        statusText: 'تغذیه از باتری', statusColor: '#fbbf24',
+        dotColor: '#fbbf24', pulse: true
+      });
+    } else {
+      styleNode({
+        nodeId: 'node-user',
+        color: '#ef4444', glow: 0.15, iconColor: '#f87171',
+        statusText: 'قطع تغذیه', statusColor: '#f87171',
+        dotColor: '#ef4444', pulse: false
+      });
+    }
+
+    /* ----- Battery node ----- */
+    if (gridOn && !batFull) {
+      styleNode({
+        nodeId: 'node-battery',
+        color: '#facc15', glow: 0.24, iconColor: '#fde047',
+        subtitleText: 'در حال شارژ', subtitleColor: '#fde047',
+        dotColor: '#facc15', pulse: true
+      });
+      batFillEl.style.fill = 'url(#batGradCharge)';
+    } else if (gridOn && batFull) {
+      styleNode({
+        nodeId: 'node-battery',
+        color: '#34d399', glow: 0.22, iconColor: '#6ee7b7',
+        subtitleText: 'کامل و آماده', subtitleColor: '#6ee7b7',
+        dotColor: '#34d399', pulse: true
+      });
+      batFillEl.style.fill = 'url(#batGradFull)';
+    } else if (!gridOn && loadPowered && batLow) {
+      styleNode({
+        nodeId: 'node-battery',
+        color: '#ef4444', glow: 0.30, iconColor: '#fca5a5',
+        subtitleText: 'شارژ کم!', subtitleColor: '#fca5a5',
+        dotColor: '#ef4444', pulse: true
+      });
+      batFillEl.style.fill = '#ef4444';
+    } else if (!gridOn && loadPowered) {
+      styleNode({
+        nodeId: 'node-battery',
+        color: '#fb923c', glow: 0.27, iconColor: '#fdba74',
+        subtitleText: 'در حال دشارژ', subtitleColor: '#fdba74',
+        dotColor: '#fb923c', pulse: true
+      });
+      batFillEl.style.fill = 'url(#batGradDischarge)';
+    } else {
+      styleNode({
+        nodeId: 'node-battery',
+        color: '#ef4444', glow: 0.15, iconColor: '#f87171',
+        subtitleText: 'تخلیه کامل', subtitleColor: '#fca5a5',
+        dotColor: '#ef4444', pulse: false
+      });
+      batFillEl.style.fill = '#ef4444';
+    }
+
+    /* ----- Switch UI ----- */
+    powerSwitch.setAttribute('aria-checked', String(gridOn));
+    lblOn.classList.toggle('on', gridOn);
+    lblOff.classList.toggle('off', !gridOn);
+
+    /* ----- Caption ----- */
+    if (mode === 'normal') {
+      caption.className = 'caption normal';
+      caption.textContent = batFull
+        ? 'شبکه متصل است — بار از شبکه تغذیه می‌شود و باتری کاملاً شارژ است.'
+        : 'شبکه متصل است — بار از شبکه تغذیه می‌شود و باتری در حال شارژ است.';
+    } else if (mode === 'outage') {
+      caption.className = 'caption outage';
+      caption.textContent = 'شبکه قطع است — اینورتر بار را بدون وقفه از باتری تغذیه می‌کند.';
+    } else {
+      caption.className = 'caption depleted';
+      caption.textContent = 'شبکه قطع است و باتری تخلیه شده — خروجی قطع می‌باشد.';
+    }
+  }
+
+  /* ================= HUD ================= */
+  function updateHUD() {
+    const pct = Math.max(0, Math.min(100, battery));
+    batFillEl.setAttribute('width', (170 * pct / 100).toFixed(1));
+    batPctEl.textContent = Math.round(pct) + '%';
+  }
+
+  /* ================= Controls ================= */
+  powerSwitch.addEventListener('click', function () {
+    gridOn = !gridOn;
+    if (gridOn) depleted = false;
+    triggerInverterFlash();
+    syncVisuals(true);
+    updateHUD();
+  });
+
+  /* ================= Main loop ================= */
+  function tick(now) {
+    if (!lastTime) lastTime = now;
+    let dt = (now - lastTime) / 1000;
+    lastTime = now;
+    if (!isFinite(dt) || dt <= 0) dt = 0.016;
+    if (dt > 0.05) dt = 0.05;
+
+    /* Battery simulation */
+    if (gridOn) {
+      if (battery < 100) {
+        battery = Math.min(100, battery + CHARGE_RATE * dt);
+      }
+    } else if (!depleted && battery > 0) {
+      battery = Math.max(0, battery - DISCHARGE_RATE * dt);
+      if (battery <= 0) depleted = true;
+    }
+
+    /* Inverter flash timer */
+    if (invFlashTimer > 0) {
+      invFlashTimer -= dt;
+      if (invFlashTimer <= 0 && invNode) {
+        invNode.classList.remove('switching');
+      }
+    }
+
+    syncVisuals(false);
+    updateParticles(dt);
+    updateHUD();
+
+    requestAnimationFrame(tick);
+  }
+
+  /* ================= Init ================= */
+  initParticles();
+  syncVisuals(true);
+  updateHUD();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
