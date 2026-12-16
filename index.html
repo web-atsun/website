@@ -1,590 +1,553 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#061426">
-    <title>ATSUN | Solar Energy</title>
-    <style>
-    :root {
-        --navy: #1c3464;
-        --gold: #f7c96e;
-        --cyan: #69e1ef;
-        --white: #f8fbff
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ATSUN — Trina TSM-575DE19R Solar Logo Motion</title>
 
-    * {
-        box-sizing: border-box
-    }
+<style>
+  :root { --navy: #1b3563; }
 
-    html, body {
-        margin: 0;
-        width: 100%;
-        min-height: 100%;
-        background: #061426
-    }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
 
-    body {
-        min-height: 100vh;
-        overflow: hidden;
-        display: grid;
-        place-items: center;
-        color: var(--white);
-        font-family: Arial, Tahoma, sans-serif
-    }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #01050c;
+  }
 
-    .scene {
-        width: min(1200px, 100vw);
-        height: min(760px, 100vh);
-        min-height: 520px;
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background:
-        radial-gradient(ellipse at 50% 45%, rgba(17, 71, 113, .38), transparent 48%), linear-gradient(180deg, #07182b 0%, #0b2340 53%, #061426 100%);
-    }
+  /* =========================
+     صحنه پس‌زمینه
+     ========================= */
+  .pv-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #01050c;
+  }
 
-    .sky-glow {
-        position: absolute;
-        inset: -30%;
-        z-index: -8;
-        background: radial-gradient(ellipse at 50% 45%, rgba(38, 139, 175, .16), transparent 45%), radial-gradient(ellipse at 20% 15%, rgba(35, 78, 147, .2), transparent 34%);
-        filter: blur(40px);
-        animation: glow 12s ease-in-out infinite alternate
-    }
+  .pv-wall {
+    position: absolute;
+    left: -32%;
+    top: -32%;
+    width: 164%;
+    height: 164%;
+    transform:
+      perspective(1950px)
+      rotateX(23deg)
+      rotateZ(-10deg)
+      scale(1.10);
+    transform-origin: 50% 50%;
+  }
 
-    .stars {
-        position: absolute;
-        inset: 0;
-        z-index: -6;
-        opacity: .42;
-        background-image: radial-gradient(1px 1px at 12% 18%, #fff 98%, transparent), radial-gradient(2px 2px at 76% 22%, #b7eaff 98%, transparent), radial-gradient(1px 1px at 89% 57%, #fff 98%, transparent), radial-gradient(1px 1px at 34% 13%, #fff 98%, transparent), radial-gradient(2px 2px at 60% 74%, #b7eaff 98%, transparent);
-        background-size: 370px 280px;
-        animation: stars 45s linear infinite
-    }
+  .pv-wall svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 
-    .sun-disc {
-        position: absolute;
-        z-index: -5;
-        top: 7%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: clamp(130px, 19vw, 220px);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: radial-gradient(circle at 50% 50%, #fff8d9 0%, #ffd77d 13%, rgba(255, 177, 75, .55) 36%, rgba(255, 164, 67, .10) 62%, transparent 72%);
-        filter: blur(1px);
-        opacity: .9;
-        box-shadow: 0 0 90px rgba(255, 190, 91, .2);
-        animation: sunPulse 6s ease-in-out infinite
-    }
+  /* نور خورشید */
+  .pv-sun {
+    position: absolute;
+    top: -24vmax;
+    left: -20vmax;
+    width: 52vmax;
+    height: 52vmax;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle,
+        rgba(255, 200, 120, 0.40) 0%,
+        rgba(255, 160, 60, 0.13) 46%,
+        transparent 72%);
+    filter: blur(40px);
+    opacity: 0.58;
+    animation: sunPulse 9s ease-in-out infinite alternate;
+  }
 
-    .sun-halo {
-        position: absolute;
-        z-index: -5;
-        top: 7%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: clamp(210px, 29vw, 330px);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 207, 120, .16);
-        box-shadow: 0 0 55px rgba(255, 189, 90, .08), inset 0 0 45px rgba(255, 189, 90, .05)
-    }
+  @keyframes sunPulse {
+    from { transform: scale(1);    opacity: 0.46; }
+    to   { transform: scale(1.12); opacity: 0.70; }
+  }
 
-    .sun-halo:after {
-        content: "";
-        position: absolute;
-        inset: 16px;
-        border: 1px dashed rgba(255, 215, 143, .22);
-        border-radius: 50%;
-        animation: rotate 55s linear infinite
-    }
+  /* برق عبوری روی شیشه */
+  .pv-sheen {
+    position: absolute;
+    inset: -45%;
+    background:
+      linear-gradient(
+        115deg,
+        transparent 44%,
+        rgba(150, 205, 255, 0.09) 50%,
+        transparent 56%
+      );
+    mix-blend-mode: screen;
+    animation: pvSheen 14s ease-in-out infinite;
+  }
 
-    .pv-field {
-        position: absolute;
-        z-index: -3;
-        left: 50%;
-        bottom: -5%;
-        transform: translateX(-50%) perspective(650px) rotateX(57deg);
-        width: 145%;
-        height: 48%;
-        display: grid;
-        grid-template-columns: repeat(9, 1fr);
-        gap: 8px;
-        opacity: .82;
-        filter: drop-shadow(0 -15px 25px rgba(20, 113, 162, .13));
-    }
+  @keyframes pvSheen {
+    0%, 100% { transform: translateX(-55%); }
+    50%      { transform: translateX(55%); }
+  }
 
-    .panel {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(119, 205, 237, .55);
-        border-radius: 3px;
-        background:
-        linear-gradient(90deg, transparent 49.5%, rgba(112, 195, 233, .35) 50%, transparent 50.8%), linear-gradient(0deg, transparent 49.5%, rgba(112, 195, 233, .35) 50%, transparent 50.8%), repeating-linear-gradient(90deg, rgba(49, 119, 168, .18) 0 1px, transparent 1px 25%), linear-gradient(145deg, #173c68 0%, #0b2445 52%, #102f55 100%);
-        box-shadow: inset 0 0 25px rgba(72, 167, 217, .16), 0 0 12px rgba(44, 149, 203, .10);
-    }
+  /* وینیت تیره */
+  .pv-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse at 50% 46%,
+        rgba(2, 7, 15, 0.06) 0%,
+        rgba(2, 7, 15, 0.50) 64%,
+        rgba(2, 7, 15, 0.93) 100%
+      );
+  }
 
-    .panel:before {
-        content: "";
-        position: absolute;
-        inset: -80% -30%;
-        background: linear-gradient(115deg, transparent 40%, rgba(191, 240, 255, .24) 49%, rgba(255, 255, 255, .05) 52%, transparent 61%);
-        transform: translateX(-80%);
-        animation: panelShine 8s ease-in-out infinite
-    }
+  /* =========================
+     استیج لوگو
+     ========================= */
+  .stage {
+    position: relative;
+    z-index: 2;
+    width: min(93vw, 1000px);
+    aspect-ratio: 1140 / 300;
+    border-radius: clamp(22px, 3vw, 38px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
 
-    .panel:nth-child(3n):before {
-        animation-delay:2s
-    }
+    background: radial-gradient(circle at 24% 14%, #ffffff 0%, #f5f8ff 46%, #e6eeff 100%);
 
-    .panel:nth-child(4n):before {
-        animation-delay: 4s
-    }
+    box-shadow:
+      0 35px 90px rgba(0, 0, 0, 0.68),
+      0 10px 30px rgba(0, 0, 0, 0.42),
+      0 0 90px rgba(45, 110, 210, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
 
-    .panel:nth-child(2n) {
-        background-color: #102b50
-    }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background:
+      conic-gradient(
+        from var(--angle, 0deg),
+        transparent 0deg,
+        rgba(80, 145, 255, 0.95) 55deg,
+        transparent 120deg,
+        transparent 210deg,
+        rgba(255, 205, 110, 0.85) 270deg,
+        transparent 330deg
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: borderSpin 9s linear infinite;
+  }
 
-    .panel-grid {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, transparent 24.5%, rgba(124, 199, 235, .16) 25%, transparent 25.5%, transparent 74.5%, rgba(124, 199, 235, .16) 75%, transparent 75.5%), linear-gradient(0deg, transparent 49.5%, rgba(124, 199, 235, .2) 50%, transparent 50.5%)
-    }
+  @property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
 
-    .energy-lines {
-        position: absolute;
-        z-index: -2;
-        inset: 35% 0 0;
-        pointer-events: none
-    }
+  @keyframes borderSpin { to { --angle: 360deg; } }
 
-    .energy-lines svg {
-        width: 100%;
-        height: 100%;
-        overflow: visible
-    }
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(23, 48, 94, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(23, 48, 94, 0.045) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 74%);
+    mask-image: radial-gradient(circle at center, #000 0%, transparent 74%);
+    pointer-events: none;
+  }
 
-    .flow {
-        fill: none;
-        stroke: url(#flowGradient);
-        stroke-width: 2.2;
-        stroke-linecap: round;
-        stroke-dasharray: 9 13;
-        animation: flow 3.2s linear infinite;
-        filter: drop-shadow(0 0 5px rgba(100, 229, 255, .75))
-    }
+  .logo-wrap {
+    position: relative;
+    z-index: 2;
+    width: 86%;
+    filter: drop-shadow(0 18px 26px rgba(16, 38, 78, 0.16));
+  }
 
-    .flow.alt {
-        stroke: #f7c96e;
-        stroke-width: 1.4;
-        stroke-dasharray: 3 14;
-        animation-duration: 4.6s;
-        opacity: .8
-    }
+  .logo-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
 
-    .horizon {
-        position: absolute;
-        z-index: -1;
-        left: -10%;
-        right: -10%;
-        bottom: 25%;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(87, 197, 234, .15), rgba(247, 201, 110, .45), rgba(87, 197, 234, .15), transparent);
-        box-shadow: 0 0 24px rgba(105, 225, 239, .22)
-    }
+  /* حروف */
+  .letter {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lift 0.95s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 110ms + 160ms);
+  }
 
-    .logo-wrap {
-        width: min(830px, 84vw);
-        position: relative;
-        z-index: 3;
-        opacity: 0;
-        transform: translateY(22px) scale(.96);
-        animation: logoIn 1.35s cubic-bezier(.2, .8, .2, 1) .35s forwards;
-        filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .4)) drop-shadow(0 0 24px rgba(105, 225, 239, .18))
-    }
+  @keyframes lift {
+    0%   { transform: translateY(28px) scale(0.97); }
+    100% { transform: translateY(0) scale(1); }
+  }
 
-    .logo-wrap svg {
-        display: block;
-        width: 100%;
-        height: auto;
-        overflow: visible
-    }
+  .shape {
+    fill: var(--navy);
+    fill-opacity: 0;
+    stroke: var(--navy);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
 
-    .logo {
-        fill: #fff
-    }
+    animation:
+      draw 1.08s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+      fillIn 0.58s ease forwards;
 
-    .glint {
-        fill: url(#shine);
-        opacity: 0;
-        mask: url(#logoMask);
-        animation: shine 2.2s ease-in-out 1.8s forwards
-    }
+    animation-delay:
+      calc(var(--i) * 110ms + 260ms),
+      calc(var(--i) * 110ms + 980ms);
+  }
 
-    .tagline {
-        z-index: 3;
-        margin-top: 30px;
-        direction: ltr;
-        letter-spacing: .31em;
-        font-size: clamp(11px, 1.45vw, 16px);
-        color: #e1edf8;
-        text-shadow: 0 0 18px rgba(105, 225, 239, .3);
-        opacity: 0;
-        animation: rise .9s ease 1.3s forwards
-    }
+  @keyframes draw   { to { stroke-dashoffset: 0; } }
+  @keyframes fillIn { to { fill-opacity: 1; } }
 
-    .subline {
-        z-index: 3;
-        margin-top: 14px;
-        direction: ltr;
-        letter-spacing: .2em;
-        font-size: clamp(9px, 1vw, 11px);
-        color: rgba(205, 224, 241, .64);
-        opacity: 0;
-        animation: rise .9s ease 1.7s forwards
-    }
+  .slash {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 5.5;
+    stroke-linecap: butt;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 0.78s ease forwards;
+    animation-delay: calc(var(--i) * 110ms + 1420ms);
+  }
 
-    .lightbar {
-        z-index: 3;
-        width: min(530px, 65vw);
-        height: 2px;
-        margin-top: 25px;
-        background: linear-gradient(90deg, transparent, rgba(105, 225, 239, .65), #f7c96e, rgba(105, 225, 239, .65), transparent);
-        box-shadow: 0 0 16px rgba(105, 225, 239, .35);
-        opacity: 0;
-        animation: rise .8s ease 1.55s forwards
-    }
+  .shine {
+    fill: url(#shineGrad);
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: shineSweep 4.8s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+    animation-delay: 2.6s;
+    pointer-events: none;
+  }
 
-    .lightbar:after {
-        content: "";
-        display: block;
-        height: 100%;
-        width: 25%;
-        background: white;
-        box-shadow: 0 0 14px 3px white;
-        filter: blur(2px);
-        animation: barSweep 3s ease-in-out 2.3s infinite
-    }
+  @keyframes shineSweep {
+    0%        { transform: translateX(0); opacity: 0; }
+    7%        { opacity: 1; }
+    38%       { transform: translateX(1420px); opacity: 1; }
+    40%, 100% { transform: translateX(1420px); opacity: 0; }
+  }
 
-    .spark {
-        position: absolute;
-        z-index: 2;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #e8fbff;
-        box-shadow: 0 0 12px 3px rgba(105, 225, 239, .7);
-        animation: twinkle 4s ease-in-out infinite
-    }
+  .caption {
+    position: absolute;
+    z-index: 3;
+    bottom: clamp(10px, 1.8vw, 20px);
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: rgba(23, 48, 94, 0.45);
+    font-size: clamp(9px, 1.05vw, 12px);
+    font-weight: 800;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    user-select: none;
+  }
 
-    .sp1 {
-        left: 16%;
-        top:31%
-    }
-
-    .sp2 {
-        right: 17%;
-        top: 26%;
-        animation-delay:1.2s
-    }
-
-    .sp3 {
-        left: 26%;
-        top: 66%;
-        animation-delay:2.2s
-    }
-
-    .sp4 {
-        right: 28%;
-        top: 70%;
-        animation-delay: .6s
-    }
-
-    @keyframes logoIn {
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1)
-        }
-    }
-
-    @keyframes shine {
-        0% {
-            opacity: 0;
-            transform:translateX(-110%)
-        }
-
-        18% {
-            opacity:.9
-        }
-
-        100% {
-            opacity: 0;
-            transform: translateX(110%)
-        }
-    }
-
-    @keyframes rise {
-        to {
-            opacity: 1;
-            transform: translateY(0)
-        }
-    }
-
-    @keyframes flow {
-        to {
-            stroke-dashoffset: -88
-        }
-    }
-
-    @keyframes panelShine {
-        0%, 20% {
-            transform:translateX(-80%)
-        }
-
-        65%, 100% {
-            transform: translateX(80%)
-        }
-    }
-
-    @keyframes sunPulse {
-        0%, 100% {
-            opacity: .75;
-            scale:.96
-        }
-
-        50% {
-            opacity: 1;
-            scale: 1.05
-        }
-    }
-
-    @keyframes rotate {
-        to {
-            transform: rotate(360deg)
-        }
-    }
-
-    @keyframes stars {
-        to {
-            background-position: 370px 280px
-        }
-    }
-
-    @keyframes glow {
-        to {
-            transform: scale(1.12) translateY(-2%)
-        }
-    }
-
-    @keyframes barSweep {
-        0% {
-            margin-left:0
-        }
-
-        70%, 100% {
-            margin-left: 100%
-        }
-    }
-
-    @keyframes twinkle {
-        0%, 100% {
-            opacity: .15;
-            transform:scale(.6)
-        }
-
-        50% {
-            opacity: 1;
-            transform: scale(1.35)
-        }
-    }
-
-    @media (max-width: 650px) {
-        .scene {
-            min-height: 500px;
-            height: 100svh
-        }
-
-        .pv-field {
-            width: 190%;
-            height: 40%;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 5px
-        }
-
-        .logo-wrap {
-            width:90vw
-        }
-
-        .tagline {
-            letter-spacing: .14em;
-            margin-top:24px
-        }
-
-        .subline {
-            letter-spacing: .1em
-        }
-
-        .sun-disc {
-            top:13%
-        }
-
-        .sun-halo {
-            top: 13%
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        *, *:before, *:after {
-            animation: none !important;
-            transition: none !important
-        }
-
-        .logo-wrap, .tagline, .subline, .lightbar {
-            opacity: 1;
-            transform: none
-        }
-
-        .glint {
-            display: none
-        }
-    }
-    </style>
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+    .shape { fill-opacity: 1; stroke-dashoffset: 0; }
+    .slash { stroke-dashoffset: 0; }
+    .shine { display: none; }
+    .pv-sheen { display: none; }
+  }
+</style>
 </head>
+
 <body>
-    <main class="scene" aria-label="ATSUN Solar Energy">
-        <div class="sky-glow"></div>
-        <div class="stars"></div>
-        <div class="sun-disc"></div>
-        <div class="sun-halo"></div>
-        <div class="pv-field" aria-hidden="true">
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-grid"></div>
-            </div>
-        </div>
-        <div class="energy-lines" aria-hidden="true">
-            <svg viewBox="0 0 1200 380" preserveAspectRatio="none">
-                <defs>
-                    <linearGradient id="flowGradient" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0" stop-color="#4aa9dc" stop-opacity="0"/>
-                        <stop offset=".48" stop-color="#7beaff"/>
-                        <stop offset="1" stop-color="#f7c96e" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
-                <path class="flow" d="M70 330 C230 230 300 275 430 190 S700 90 820 185 S1030 260 1160 115"/>
-                <path class="flow alt" d="M10 270 C180 330 300 140 470 220 S740 320 900 170 S1080 110 1190 220"/>
-                <path class="flow" d="M180 370 C320 290 370 320 540 235 S820 100 1030 165"/>
-            </svg>
-        </div>
-        <div class="horizon"></div>
-        <i class="spark sp1"></i>
-        <i class="spark sp2"></i>
-        <i class="spark sp3"></i>
-        <i class="spark sp4"></i>
-        <div class="logo-wrap">
-            <svg viewBox="0 0 898 214" role="img" aria-labelledby="logoTitle">
-                <title id="logoTitle">ATSUN</title>
-                <defs>
-                    <mask id="logoMask" maskUnits="userSpaceOnUse" x="0" y="0" width="898" height="214">
-                        <rect width="898" height="214" fill="black"/>
-                        <path d="M 24,188 L 24,189 L 67,189 L 85,157 L 87,155 L 87,153 L 101,130 L 104,123 L 106,121 L 116,101 L 127,83 L 127,81 L 130,76 L 133,74 L 147,102 L 147,104 L 154,117 L 154,119 L 160,129 L 160,131 L 166,142 L 166,144 L 184,180 L 184,182 L 188,189 L 228,189 L 153,32 L 117,32 L 90,77 L 88,82 L 81,92 L 72,109 L 68,114 L 66,119 L 62,124 L 60,129 L 56,134 L 54,139 L 50,144 L 48,149 Z M 194,32 L 194,68 L 251,68 L 253,70 L 252,71 L 253,72 L 253,84 L 252,85 L 252,100 L 253,101 L 253,115 L 252,116 L 252,119 L 253,120 L 253,190 L 254,189 L 287,189 L 287,69 L 288,68 L 346,68 L 346,60 L 347,59 L 346,41 L 347,40 L 347,33 L 346,32 Z M 375,41 L 367,49 L 363,55 L 358,68 L 358,73 L 357,74 L 358,92 L 360,96 L 360,99 L 367,111 L 375,119 L 381,123 L 396,128 L 463,128 L 468,130 L 472,134 L 474,139 L 474,142 L 472,147 L 467,152 L 464,153 L 367,153 L 350,189 L 471,189 L 481,186 L 492,179 L 501,168 L 507,152 L 507,132 L 504,122 L 498,111 L 488,101 L 482,97 L 467,92 L 400,92 L 397,91 L 392,86 L 391,84 L 391,76 L 396,70 L 400,68 L 489,68 L 508,32 L 396,32 L 395,33 L 388,34 Z M 523,32 L 523,148 L 528,164 L 537,176 L 546,183 L 552,186 L 562,189 L 643,189 L 650,187 L 660,182 L 672,171 L 677,163 L 681,150 L 681,32 L 646,32 L 646,142 L 644,146 L 639,151 L 634,153 L 571,153 L 566,151 L 561,146 L 559,142 L 559,32 Z M 702,99 L 702,189 L 703,190 L 712,190 L 713,189 L 736,189 L 737,190 L 738,187 L 738,137 L 707,103 Z M 702,39 L 702,91 L 742,134 L 784,182 L 791,189 L 831,189 L 832,190 L 840,189 L 813,158 Z M 703,32 L 725,57 L 803,140 L 847,189 L 858,189 L 858,185 L 859,184 L 859,181 L 858,180 L 858,145 L 859,144 L 859,41 L 858,40 L 858,32 L 822,32 L 822,114 L 821,115 L 747,32 Z" fill="white"/>
-                    </mask>
-                    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0" stop-color="white" stop-opacity="0"/>
-                        <stop offset=".5" stop-color="white"/>
-                        <stop offset="1" stop-color="#69e1ef" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>
-                <path class="logo" d="M 24,188 L 24,189 L 67,189 L 85,157 L 87,155 L 87,153 L 101,130 L 104,123 L 106,121 L 116,101 L 127,83 L 127,81 L 130,76 L 133,74 L 147,102 L 147,104 L 154,117 L 154,119 L 160,129 L 160,131 L 166,142 L 166,144 L 184,180 L 184,182 L 188,189 L 228,189 L 153,32 L 117,32 L 90,77 L 88,82 L 81,92 L 72,109 L 68,114 L 66,119 L 62,124 L 60,129 L 56,134 L 54,139 L 50,144 L 48,149 Z M 194,32 L 194,68 L 251,68 L 253,70 L 252,71 L 253,72 L 253,84 L 252,85 L 252,100 L 253,101 L 253,115 L 252,116 L 252,119 L 253,120 L 253,190 L 254,189 L 287,189 L 287,69 L 288,68 L 346,68 L 346,60 L 347,59 L 346,41 L 347,40 L 347,33 L 346,32 Z M 375,41 L 367,49 L 363,55 L 358,68 L 358,73 L 357,74 L 358,92 L 360,96 L 360,99 L 367,111 L 375,119 L 381,123 L 396,128 L 463,128 L 468,130 L 472,134 L 474,139 L 474,142 L 472,147 L 467,152 L 464,153 L 367,153 L 350,189 L 471,189 L 481,186 L 492,179 L 501,168 L 507,152 L 507,132 L 504,122 L 498,111 L 488,101 L 482,97 L 467,92 L 400,92 L 397,91 L 392,86 L 391,84 L 391,76 L 396,70 L 400,68 L 489,68 L 508,32 L 396,32 L 395,33 L 388,34 Z M 523,32 L 523,148 L 528,164 L 537,176 L 546,183 L 552,186 L 562,189 L 643,189 L 650,187 L 660,182 L 672,171 L 677,163 L 681,150 L 681,32 L 646,32 L 646,142 L 644,146 L 639,151 L 634,153 L 571,153 L 566,151 L 561,146 L 559,142 L 559,32 Z M 702,99 L 702,189 L 703,190 L 712,190 L 713,189 L 736,189 L 737,190 L 738,187 L 738,137 L 707,103 Z M 702,39 L 702,91 L 742,134 L 784,182 L 791,189 L 831,189 L 832,190 L 840,189 L 813,158 Z M 703,32 L 725,57 L 803,140 L 847,189 L 858,189 L 858,185 L 859,184 L 859,181 L 858,180 L 858,145 L 859,144 L 859,41 L 858,40 L 858,32 L 822,32 L 822,114 L 821,115 L 747,32 Z"/>
-                <rect class="glint" x="-900" y="0" width="900" height="214"/>
-            </svg>
-        </div>
-        <div class="lightbar"></div>
-        <div class="tagline">SOLAR ENERGY • POWERING THE FUTURE</div>
-        <div class="subline">ATSUN — CLEAN ENERGY SOLUTIONS</div>
-    </main>
+
+  <!-- =========================
+       پس‌زمینه پنل Trina Half-Cut
+       ========================= -->
+  <div class="pv-scene" aria-hidden="true">
+
+    <div class="pv-wall">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           xmlns:xlink="http://www.w3.org/1999/xlink"
+           viewBox="0 0 1600 1000"
+           preserveAspectRatio="xMidYMid slice">
+
+        <defs>
+          <!-- فریم آلومینیومی -->
+          <linearGradient id="frameGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0"    stop-color="#f6f9fd"/>
+            <stop offset="0.15" stop-color="#dde6f0"/>
+            <stop offset="0.50" stop-color="#c2cddb"/>
+            <stop offset="0.85" stop-color="#a3b1c4"/>
+            <stop offset="1"    stop-color="#8d9cb0"/>
+          </linearGradient>
+
+          <!-- سلول مونوکریستال -->
+          <linearGradient id="cellGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0"    stop-color="#0b1a33"/>
+            <stop offset="0.42" stop-color="#112a46"/>
+            <stop offset="0.72" stop-color="#0b1a2c"/>
+            <stop offset="1"    stop-color="#060e1b"/>
+          </linearGradient>
+
+          <!-- انعکاس آبی آسمان -->
+          <radialGradient id="skyRefl" cx="0.24" cy="0.04" r="0.60">
+            <stop offset="0"    stop-color="#74bcff" stop-opacity="0.72"/>
+            <stop offset="0.16" stop-color="#3f92f2" stop-opacity="0.52"/>
+            <stop offset="0.42" stop-color="#2166cb" stop-opacity="0.24"/>
+            <stop offset="0.72" stop-color="#1a4d9e" stop-opacity="0.07"/>
+            <stop offset="1"    stop-color="#1a4d9e" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- کلیپ محدوده سلول‌ها -->
+          <clipPath id="innerClip">
+            <rect x="14" y="14" width="972" height="532"/>
+          </clipPath>
+
+          <!-- الگوی سلول: خطوط انگشتی + ۱۰ شینه -->
+          <pattern id="cell" x="14" y="14" width="81" height="44.333" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="79" height="42.333" fill="url(#cellGrad)"/>
+
+            <!-- خطوط انگشتی افقی -->
+            <path d="M0 .7H79M0 1.9H79M0 3.1H79M0 4.3H79M0 5.5H79M0 6.7H79M0 7.9H79M0 9.1H79M0 10.3H79M0 11.5H79M0 12.7H79M0 13.9H79M0 15.1H79M0 16.3H79M0 17.5H79M0 18.7H79M0 19.9H79M0 21.1H79M0 22.3H79M0 23.5H79M0 24.7H79M0 25.9H79M0 27.1H79M0 28.3H79M0 29.5H79M0 30.7H79M0 31.9H79M0 33.1H79M0 34.3H79M0 35.5H79M0 36.7H79M0 37.9H79M0 39.1H79M0 40.3H79M0 41.5H79"
+                  stroke="#a9c7ee" stroke-width="0.28" opacity="0.34"/>
+
+            <!-- شینه‌های عمودی نقره‌ای -->
+            <path d="M3.95 0V42.33M11.85 0V42.33M19.75 0V42.33M27.65 0V42.33M35.55 0V42.33M43.45 0V42.33M51.35 0V42.33M59.25 0V42.33M67.15 0V42.33M75.05 0V42.33"
+                  stroke="#dcebfc" stroke-width="0.62" opacity="0.56"/>
+
+            <!-- هایلایت شینه -->
+            <path d="M4.45 0V42.33M12.35 0V42.33M20.25 0V42.33M28.15 0V42.33M36.05 0V42.33M43.95 0V42.33M51.85 0V42.33M59.75 0V42.33M67.65 0V42.33M75.55 0V42.33"
+                  stroke="#ffffff" stroke-width="0.18" opacity="0.28"/>
+
+            <!-- لبه سلول -->
+            <rect x="0.25" y="0.25" width="78.5" height="41.83" fill="none"
+                  stroke="#587aa3" stroke-width="0.3" opacity="0.45"/>
+          </pattern>
+
+          <!-- تنوع جزئی سلول‌ها -->
+          <pattern id="cellVar" x="14" y="14" width="243" height="133" patternUnits="userSpaceOnUse">
+            <rect x="0"   y="0"     width="79" height="42.33" fill="#ffffff" opacity="0.05"/>
+            <rect x="162" y="44.33" width="79" height="42.33" fill="#ffffff" opacity="0.03"/>
+            <rect x="81"  y="88.66" width="79" height="42.33" fill="#000000" opacity="0.16"/>
+            <rect x="0"   y="88.66" width="79" height="42.33" fill="#3f84d6" opacity="0.08"/>
+            <rect x="162" y="0"     width="79" height="42.33" fill="#000000" opacity="0.09"/>
+            <rect x="81"  y="0"     width="79" height="42.33" fill="#5a9be8" opacity="0.04"/>
+          </pattern>
+
+          <!-- ماژول کامل پنل ۱۰۰۰×۵۶۰ -->
+          <g id="module">
+            <!-- سایه ماژول -->
+            <rect x="4" y="6" width="1000" height="560" rx="3" fill="#000" opacity="0.55"/>
+
+            <!-- فریم آلومینیومی -->
+            <rect x="0" y="0" width="1000" height="560" rx="3" fill="url(#frameGrad)"/>
+
+            <!-- هایلایت لبه بالا و چپ -->
+            <path d="M3 1 H997" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4"/>
+            <path d="M1 3 V557" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/>
+
+            <!-- سایه لبه پایین و راست -->
+            <path d="M3 559 H997" stroke="#000000" stroke-opacity="0.3" stroke-width="1.6"/>
+            <path d="M999 3 V557" stroke="#000000" stroke-opacity="0.28" stroke-width="1.4"/>
+
+            <!-- خطوط میتر گوشه فریم -->
+            <path d="M0 0 L14 14 M1000 0 L986 14 M0 560 L14 546 M1000 560 L986 546"
+                  stroke="#7c90a8" stroke-width="0.9" opacity="0.55"/>
+
+            <!-- رکود تیره داخل فریم -->
+            <rect x="12" y="12" width="976" height="536" fill="#04090f"/>
+
+            <!-- بک‌شیت سفید -->
+            <rect x="14" y="14" width="972" height="532" fill="#edf4fd"/>
+
+            <!-- سلول‌ها -->
+            <rect x="14" y="14" width="972" height="532" fill="url(#cell)"/>
+            <rect x="14" y="14" width="972" height="532" fill="url(#cellVar)"/>
+
+            <!-- انعکاس آبی آسمان -->
+            <g clip-path="url(#innerClip)">
+              <rect x="14" y="14" width="972" height="532" fill="url(#skyRefl)"/>
+              <ellipse cx="260" cy="72" rx="180" ry="48" fill="#8cc8ff" opacity="0.13"/>
+              <ellipse cx="790" cy="60" rx="130" ry="30" fill="#6fb4f2" opacity="0.09"/>
+            </g>
+
+            <!-- خط سفید عمودی وسط (Half-Cut) -->
+            <rect x="495" y="14" width="10" height="532" fill="#f3f8fe"/>
+            <rect x="498" y="14" width="1.5" height="532" fill="#c1d2e7" opacity="0.55"/>
+
+            <!-- خط سفید افقی وسط (نیم‌برش) -->
+            <rect x="14" y="275" width="972" height="10" fill="#f3f8fe"/>
+            <rect x="14" y="278" width="972" height="1.5" fill="#c1d2e7" opacity="0.45"/>
+
+            <!-- درخشش شیشه -->
+            <polygon points="14,14 430,14 14,350" fill="#ffffff" opacity="0.045"/>
+            <polygon points="730,14 986,14 986,230" fill="#ffffff" opacity="0.028"/>
+            <polygon points="14,440 290,546 14,546" fill="#ffffff" opacity="0.02"/>
+
+            <!-- سایه داخلی لبه فریم -->
+            <rect x="14" y="14" width="972" height="532" fill="none"
+                  stroke="#000000" stroke-opacity="0.3" stroke-width="2.4"/>
+            <rect x="12" y="12" width="976" height="536" fill="none"
+                  stroke="#000000" stroke-opacity="0.4" stroke-width="1.4"/>
+
+            <!-- گوشه‌گیرهای کارتنی -->
+            <g>
+              <path d="M0 0 L40 0 L0 40 Z" fill="#e7b98c"/>
+              <path d="M0 0 L33 0 L0 33 Z" fill="#f3c9a0"/>
+              <path d="M0 0 L40 0 L0 40 Z" fill="none" stroke="#c89563" stroke-width="0.8" opacity="0.55"/>
+              <line x1="0" y1="40" x2="40" y2="0" stroke="#d9ac7c" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M1000 0 L960 0 L1000 40 Z" fill="#e7b98c"/>
+              <path d="M1000 0 L967 0 L1000 33 Z" fill="#f3c9a0"/>
+              <path d="M1000 0 L960 0 L1000 40 Z" fill="none" stroke="#c89563" stroke-width="0.8" opacity="0.55"/>
+              <line x1="1000" y1="40" x2="960" y2="0" stroke="#d9ac7c" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M0 560 L40 560 L0 520 Z" fill="#d5a573"/>
+              <path d="M0 560 L33 560 L0 527 Z" fill="#e2b58a"/>
+              <path d="M0 560 L40 560 L0 520 Z" fill="none" stroke="#b8834f" stroke-width="0.8" opacity="0.55"/>
+              <line x1="0" y1="520" x2="40" y2="560" stroke="#c99562" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M1000 560 L960 560 L1000 520 Z" fill="#d5a573"/>
+              <path d="M1000 560 L967 560 L1000 527 Z" fill="#e2b58a"/>
+              <path d="M1000 560 L960 560 L1000 520 Z" fill="none" stroke="#b8834f" stroke-width="0.8" opacity="0.55"/>
+              <line x1="1000" y1="520" x2="960" y2="560" stroke="#c99562" stroke-width="0.6" opacity="0.5"/>
+            </g>
+          </g>
+
+          <!-- الگوی دیوار ماژول‌ها -->
+          <pattern id="modules" width="1012" height="572" patternUnits="userSpaceOnUse">
+            <rect width="1012" height="572" fill="#01050c"/>
+            <use href="#module" xlink:href="#module"/>
+          </pattern>
+
+          <!-- نورپردازی کلی روی دیوار -->
+          <linearGradient id="globalLight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0"   stop-color="#8cc4ff" stop-opacity="0.10"/>
+            <stop offset="0.45" stop-color="#8cc4ff" stop-opacity="0"/>
+            <stop offset="1"   stop-color="#000000" stop-opacity="0.30"/>
+          </linearGradient>
+        </defs>
+
+        <!-- دیوار پنل‌ها -->
+        <rect x="0" y="0" width="1600" height="1000" fill="url(#modules)"/>
+
+        <!-- نورپردازی کلی -->
+        <rect x="0" y="0" width="1600" height="1000" fill="url(#globalLight)"/>
+      </svg>
+    </div>
+
+    <div class="pv-sun"></div>
+    <div class="pv-sheen"></div>
+    <div class="pv-vignette"></div>
+  </div>
+
+  <!-- لوگو -->
+  <main class="stage" aria-label="ATSUN animated logo">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 1140 273" role="img" aria-label="ATSUN logo">
+        <defs>
+          <linearGradient id="shineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="#fff" stop-opacity="0" />
+            <stop offset="45%"  stop-color="#fff" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+
+          <clipPath id="nBandClip" clipPathUnits="userSpaceOnUse">
+            <polygon points="942,35 998,35 1110,238 1054,238" />
+          </clipPath>
+
+          <clipPath id="logoClip" clipPathUnits="userSpaceOnUse">
+            <path d="M30 238 L140 35 H175 L285 238 H225.9 L157.5 112 L89.1 238 Z" />
+            <path d="M245 35 H445 V88 H372 V238 H318 V88 H245 Z" />
+            <path d="M518 35 H655 L610 88 H518 A7 7 0 0 0 511 95 V103 A7 7 0 0 0 518 110 H595 A60 60 0 0 1 655 170 V178 A60 60 0 0 1 595 238 H458 L503 185 H595 A7 7 0 0 0 602 178 V170 A7 7 0 0 0 595 163 H518 A60 60 0 0 1 458 103 V95 A60 60 0 0 1 518 35 Z" />
+            <path d="M672 35 V165 A73 73 0 0 0 745 238 H807 A73 73 0 0 0 880 165 V35 H827 V165 A20 20 0 0 1 807 185 H745 A20 20 0 0 1 725 165 V35 Z" />
+            <path d="M890 35 H942 V238 H890 Z" />
+            <path d="M942 35 H998 L1110 238 H1054 Z" />
+            <path d="M1058 35 H1110 V238 H1058 Z" />
+          </clipPath>
+        </defs>
+
+        <!-- A -->
+        <g class="letter" style="--i:0">
+          <path class="shape" pathLength="1"
+                d="M30 238 L140 35 H175 L285 238 H225.9 L157.5 112 L89.1 238 Z" />
+        </g>
+
+        <!-- T -->
+        <g class="letter" style="--i:1">
+          <path class="shape" pathLength="1"
+                d="M245 35 H445 V88 H372 V238 H318 V88 H245 Z" />
+        </g>
+
+        <!-- S -->
+        <g class="letter" style="--i:2">
+          <path class="shape" pathLength="1"
+                d="M518 35 H655 L610 88 H518
+                   A7 7 0 0 0 511 95 V103 A7 7 0 0 0 518 110 H595
+                   A60 60 0 0 1 655 170 V178 A60 60 0 0 1 595 238 H458
+                   L503 185 H595
+                   A7 7 0 0 0 602 178 V170 A7 7 0 0 0 595 163 H518
+                   A60 60 0 0 1 458 103 V95 A60 60 0 0 1 518 35 Z" />
+        </g>
+
+        <!-- U -->
+        <g class="letter" style="--i:3">
+          <path class="shape" pathLength="1"
+                d="M672 35 V165 A73 73 0 0 0 745 238 H807
+                   A73 73 0 0 0 880 165 V35 H827 V165
+                   A20 20 0 0 1 807 185 H745 A20 20 0 0 1 725 165 V35 Z" />
+        </g>
+
+        <!-- N -->
+        <g class="letter" style="--i:4">
+          <path class="shape" pathLength="1"
+                d="M890 35 H942 V238 H890 Z" />
+
+          <path class="shape" pathLength="1"
+                d="M942 35 H998 L1110 238 H1054 Z" />
+
+          <path class="shape" pathLength="1"
+                d="M1058 35 H1110 V238 H1058 Z" />
+
+          <g clip-path="url(#nBandClip)">
+            <line class="slash" pathLength="1"
+                  x1="959.62" y1="35" x2="1071.62" y2="238" />
+            <line class="slash" pathLength="1"
+                  x1="980.38" y1="35" x2="1092.38" y2="238" />
+          </g>
+        </g>
+
+        <!-- برق عبوری -->
+        <g clip-path="url(#logoClip)">
+          <rect class="shine" x="-240" y="0" width="200" height="273" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="caption">ATSUN · DavoodKianpour </div>
+  </main>
+
 </body>
 </html>
