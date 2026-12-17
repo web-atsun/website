@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ATSUN — Logo Motion</title>
+<title>ATSUN — Main Menu</title>
 
 <style>
 
@@ -73,8 +73,12 @@
         transparent 72%);
     filter: blur(40px);
     opacity: 0.58;
+    animation: sunPulse 9s ease-in-out infinite alternate;
   }
-    to  { transform: scale(1.12); opacity: 0.70; }
+
+  @keyframes sunPulse{
+    from{ transform: scale(1); opacity: 0.46; }
+    to{ transform: scale(1.12); opacity: 0.70; }
   }
 
   .pv-sheen{
@@ -88,8 +92,12 @@
         transparent 56%
       );
     mix-blend-mode: screen;
+    animation: pvSheen 14s ease-in-out infinite;
   }
-    50%     { transform: translateX(55%); }
+
+  @keyframes pvSheen{
+    0%, 100%{ transform: translateX(-55%); }
+    50%{ transform: translateX(55%); }
   }
 
   .pv-vignette{
@@ -103,12 +111,15 @@
         rgba(2, 7, 15, 0.93) 100%
       );
   }
-  /* منوی اصلی روی پس‌زمینه ثابت پنل‌های خورشیدی */
-/* درخشش فقط یک بار اجرا می‌شود تا ورود به منو زمان مشخصی داشته باشد */
-  .shine-sweep{
-    animation-iteration-count: 1;
+  /* ورود نرم صحنه و منو؛ بدون نمایش لوگوی مرکزی */
+  .pv-scene{
+    animation: sceneReveal 1.4s ease-out both;
   }
-}
+
+  @keyframes sceneReveal{
+    from{ opacity: 0; transform: scale(1.035); }
+    to{ opacity: 1; transform: scale(1); }
+  }
 
   .main-menu{
     position: fixed;
@@ -431,8 +442,10 @@
       const menu = document.getElementById('mainMenu');
       const links = menu.querySelectorAll('.menu-link');
 
-      // منو بدون انتظار برای لوگوموشن نمایش داده می‌شود.
-      requestAnimationFrame(() => menu.classList.add('is-visible'));
+      // ابتدا پس‌زمینه متحرک نمایان می‌شود، سپس منو با ورود مرحله‌ای ظاهر می‌شود.
+      window.setTimeout(() => {
+        requestAnimationFrame(() => menu.classList.add('is-visible'));
+      }, 650);
 
       // هنگام انتخاب هر بخش، همه گزینه‌ها به‌آرامی محو و سپس صفحه مقصد باز می‌شود.
       links.forEach((link) => {
