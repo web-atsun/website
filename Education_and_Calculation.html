@@ -441,25 +441,53 @@
     (() => {
       const menu = document.getElementById('mainMenu');
       const links = menu.querySelectorAll('.menu-link');
+      let navigationStarted = false;
 
-      // ابتدا پس‌زمینه متحرک نمایان می‌شود، سپس منو با ورود مرحله‌ای ظاهر می‌شود.
-      window.setTimeout(() => {
-        requestAnimationFrame(() => menu.classList.add('is-visible'));
+      // نمایش منو پس از ورود نرم پس‌زمینه
+      const showMenu = () => {
+        menu.classList.remove('is-leaving');
+        menu.classList.add('is-visible');
+        navigationStarted = false;
+      };
+
+      const initialMenuTimer = window.setTimeout(() => {
+        requestAnimationFrame(showMenu);
       }, 650);
 
-      // هنگام انتخاب هر بخش، همه گزینه‌ها به‌آرامی محو و سپس صفحه مقصد باز می‌شود.
+      // هنگام بازگشت با Back/Forward، وضعیت مخفی‌شده منو بازیابی نشود.
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted || navigationStarted) {
+          window.clearTimeout(initialMenuTimer);
+
+          menu.classList.remove('is-leaving');
+          menu.classList.add('is-visible');
+
+          // پاک‌کردن استایل‌های موقتی احتمالیِ زمان خروج
+          links.forEach((link) => {
+            link.style.opacity = '';
+            link.style.transform = '';
+          });
+
+          navigationStarted = false;
+        }
+      });
+
+      // هنگام انتخاب هر بخش، گزینه‌ها محو و سپس صفحه مقصد باز می‌شود.
       links.forEach((link) => {
         link.addEventListener('click', (event) => {
           const destination = link.getAttribute('href');
+
           if (!destination || destination === '#') {
             event.preventDefault();
             return;
           }
 
           event.preventDefault();
-          if (menu.classList.contains('is-leaving')) return;
+          if (navigationStarted || menu.classList.contains('is-leaving')) return;
 
+          navigationStarted = true;
           menu.classList.add('is-leaving');
+
           window.setTimeout(() => {
             window.location.href = destination;
           }, 850);
@@ -470,4 +498,3 @@
 
 </body>
 </html>
-
