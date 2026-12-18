@@ -1297,14 +1297,37 @@
     updateParticles(dt);
     updateHUD();
 
-    requestAnimationFrame(tick);
+    animationFrameId = requestAnimationFrame(tick);
   }
+
+  /* ================= Page lifecycle / BFCache ================= */
+  let animationFrameId = 0;
+
+  function startAnimationLoop() {
+    if (animationFrameId) return;
+    lastTime = 0;
+    animationFrameId = requestAnimationFrame(tick);
+  }
+
+  function stopAnimationLoop() {
+    if (!animationFrameId) return;
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = 0;
+  }
+
+  // هنگام خروج از صفحه، حلقه انیمیشن متوقف می‌شود.
+  window.addEventListener('pagehide', stopAnimationLoop);
+
+  // هنگام بازگشت با Back/Forward، شبیه‌ساز بدون حلقه تکراری ادامه می‌دهد.
+  window.addEventListener('pageshow', function () {
+    startAnimationLoop();
+  });
 
   /* ================= Init ================= */
   initParticles();
   syncVisuals(true);
   updateHUD();
-  requestAnimationFrame(tick);
+  startAnimationLoop();
 })();
 </script>
 </body>
