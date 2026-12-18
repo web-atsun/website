@@ -648,25 +648,55 @@
     (() => {
       const menu = document.getElementById('mainMenu');
       const links = menu.querySelectorAll('.menu-link');
+      let navigationStarted = false;
 
-      // پس از پایان لوگوموشن، کارت لوگو محو و منو ظاهر می‌شود.
-      window.setTimeout(() => {
+      // در بارگذاری عادی، منو پس از پایان لوگوموشن نمایش داده می‌شود.
+      const showMenu = () => {
+        menu.classList.remove('is-leaving');
         menu.classList.add('is-visible');
+        navigationStarted = false;
+      };
+
+      // زمان‌بندی نمایش اولیه منو
+      const initialMenuTimer = window.setTimeout(() => {
+        showMenu();
       }, 7900);
 
-      // هنگام انتخاب هر بخش، همه گزینه‌ها به‌آرامی محو و سپس صفحه مقصد باز می‌شود.
+      // اصلاح بازگشت از صفحات دیگر، به‌ویژه هنگام بازیابی صفحه از BFCache.
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted || navigationStarted) {
+          window.clearTimeout(initialMenuTimer);
+
+          // وضعیت محو شدن قبلی را پاک کن و منو را دوباره قابل مشاهده کن.
+          menu.classList.remove('is-leaving');
+          menu.classList.add('is-visible');
+
+          // لینک‌ها را نیز به وضعیت عادی برگردان.
+          links.forEach((link) => {
+            link.style.opacity = '';
+            link.style.transform = '';
+          });
+
+          navigationStarted = false;
+        }
+      });
+
+      // هنگام انتخاب هر بخش، منو محو و سپس صفحه مقصد باز می‌شود.
       links.forEach((link) => {
         link.addEventListener('click', (event) => {
           const destination = link.getAttribute('href');
+
           if (!destination || destination === '#') {
             event.preventDefault();
             return;
           }
 
           event.preventDefault();
-          if (menu.classList.contains('is-leaving')) return;
+          if (navigationStarted || menu.classList.contains('is-leaving')) return;
 
+          navigationStarted = true;
           menu.classList.add('is-leaving');
+
           window.setTimeout(() => {
             window.location.href = destination;
           }, 850);
@@ -677,4 +707,3 @@
 
 </body>
 </html>
-
