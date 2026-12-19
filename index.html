@@ -249,6 +249,66 @@
     }
   }
 
+  /* =========================
+     لوگوی ATSUN — بالا سمت راست
+     چرخش: ۱.۵ ثانیه  |  ثابت: ۴ ثانیه  |  دوره: ۵.۵ ثانیه
+     ========================= */
+  .atsun-logo{
+    position: fixed;
+    top: 28px;
+    right: 32px;
+    z-index: 10;
+    width: min(210px, 28vw);
+    pointer-events: none;
+
+    /* perspective must be on the PARENT of the animated svg */
+    perspective: 1200px;
+
+    opacity: 0;
+    visibility: hidden;
+    animation: logoReveal 1.0s ease-out 4s forwards;
+  }
+
+  @keyframes logoReveal{
+    from{ opacity: 0; transform: translateY(-12px); visibility: visible; }
+    to{ opacity: 1; transform: translateY(0); visibility: visible; }
+  }
+
+  /* exact copy of .atsun from LoGo2.html — spin starts at 4s */
+  .atsun{
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    transform-origin: center center;
+    transform-style: preserve-3d;
+    animation: spinZ 5.5s infinite 4s;
+  }
+
+  .atsun path{
+    fill: #e8f1ff;
+    shape-rendering: geometricPrecision;
+    backface-visibility: visible;
+  }
+
+  /*
+    Z-axis spin = rotateY in CSS 3D.
+    Total cycle = 5.5s  →  1.5s spin + 4s static.
+    1.5 / 5.5 = 0.272727...  →  27.2727%
+    3× speed → 3 full turns (1080deg) during the 1.5s spin.
+  */
+  @keyframes spinZ {
+    0% {
+      transform: rotateY(0deg);
+    }
+    27.2727% {
+      transform: rotateY(1080deg); /* 3 × 360° — ends at 1.5s */
+    }
+    100% {
+      transform: rotateY(1080deg); /* stays still for the remaining 4s */
+    }
+  }
+
   .main-menu{
     position: fixed;
     z-index: 5;
@@ -384,6 +444,7 @@
   @media (max-width: 600px){
     .menu-inner{ width: min(390px, 88vw); gap: 13px; }
     .menu-link{ min-height: 62px; padding: 0 20px; border-radius: 13px; }
+    .atsun-logo{ top: 16px; right: 16px; width: min(150px, 34vw); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -391,6 +452,8 @@
     .main-menu{ opacity: 1; visibility: visible; pointer-events: auto; }
     .menu-inner{ transform: none; }
     .menu-link{ opacity: 1; transform: none; }
+    .atsun-logo{ opacity: 1; visibility: visible; animation: none; }
+    .atsun{ animation: none; }
   }
 
 </style>
@@ -582,6 +645,81 @@
     </div>
 
   </main>
+
+  <!-- =========================
+       لوگوی ATSUN — بالا سمت راست
+       ========================= -->
+  <div class="atsun-logo" aria-label="ATSUN">
+    <svg class="atsun"
+         xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 898 214"
+         preserveAspectRatio="xMidYMid meet"
+         role="img">
+      <path fill-rule="evenodd" d="
+        M 229.03,190.00 L 154.24,32.00 L 153.00,31.28
+        L 119.00,31.25 L 116.34,32.00 L 22.46,190.00
+        L 67.00,190.49 L 132.00,74.64 L 133.00,75.03
+        L 187.38,190.00 L 188.00,190.51 L 228.00,190.55 Z
+
+        M 287.00,190.50 L 287.82,189.00 L 287.84,70.00
+        L 290.00,69.20 L 347.00,68.85 L 347.50,68.00
+        L 347.47,32.00 L 346.00,31.23 L 195.00,31.23
+        L 193.00,31.72 L 192.74,67.00 L 193.56,69.00
+        L 251.00,69.32 L 251.55,70.00 L 251.82,190.00
+        L 253.00,190.54 Z
+
+        M 491.00,180.48 L 498.22,173.00 L 503.19,165.00
+        L 507.36,153.00 L 508.43,145.00 L 508.20,136.00
+        L 505.38,124.00 L 499.39,112.00 L 495.00,106.57
+        L 487.00,99.54 L 482.00,96.52 L 475.00,93.50
+        L 468.00,91.65 L 463.00,91.13 L 402.00,91.11
+        L 398.00,90.20 L 395.00,88.29 L 392.73,85.00
+        L 391.81,78.00 L 393.00,74.45 L 394.88,72.00
+        L 400.00,69.47 L 488.00,69.28 L 489.58,68.00
+        L 508.79,32.00 L 507.00,31.27 L 398.00,31.37
+        L 391.00,32.56 L 385.00,34.59 L 379.00,37.68
+        L 372.00,42.76 L 365.55,50.00 L 360.46,59.00
+        L 356.61,72.00 L 356.21,79.00 L 356.62,88.00
+        L 359.55,99.00 L 363.49,107.00 L 371.97,117.00
+        L 379.00,122.47 L 387.00,126.35 L 395.00,128.43
+        L 403.00,129.24 L 460.00,129.10 L 465.00,129.66
+        L 469.00,131.82 L 471.00,134.30 L 472.32,137.00
+        L 472.49,143.00 L 471.00,146.79 L 469.00,149.19
+        L 466.00,151.20 L 463.00,152.02 L 367.00,152.28
+        L 353.73,179.00 L 348.99,190.00 L 350.00,190.56
+        L 465.00,190.40 L 472.00,189.39 L 479.00,187.36
+        L 485.00,184.53 Z
+
+        M 669.20,175.00 L 675.40,167.00 L 679.26,159.00
+        L 681.27,152.00 L 682.44,143.00 L 682.47,36.00
+        L 682.00,31.54 L 647.00,31.27 L 645.33,32.00
+        L 645.28,139.00 L 644.00,143.94 L 641.00,148.28
+        L 636.00,151.23 L 631.00,152.03 L 572.00,151.87
+        L 567.00,150.34 L 562.92,147.00 L 560.69,143.00
+        L 559.83,135.00 L 559.79,32.00 L 559.00,31.29
+        L 523.00,31.29 L 522.15,32.00 L 522.40,147.00
+        L 523.72,154.00 L 526.55,162.00 L 530.51,169.00
+        L 536.40,176.00 L 546.00,183.59 L 554.00,187.30
+        L 562.00,189.54 L 571.00,190.49 L 635.00,190.45
+        L 643.00,189.54 L 653.00,186.42 L 662.00,181.35 Z
+
+        M 859.18,190.00 L 859.47,36.00 L 859.00,31.44
+        L 823.00,31.26 L 821.42,32.00 L 821.00,113.61
+        L 782.38,70.00 L 747.00,31.37 L 704.00,31.31
+        L 702.14,32.00 L 710.62,42.00 L 807.12,146.00
+        L 845.79,189.00 L 848.00,190.47 Z
+
+        M 841.71,190.00 L 841.64,189.00 L 796.00,138.85
+        L 702.00,37.52 L 701.32,39.00 L 701.69,92.00
+        L 737.00,130.05 L 790.00,189.57 L 792.00,190.49
+        L 841.00,190.51 Z
+
+        M 738.00,190.31 L 738.57,189.00 L 738.55,137.00
+        L 736.54,134.00 L 702.00,97.21 L 701.28,98.00
+        L 701.53,190.00 L 703.00,190.52 Z
+      "/>
+    </svg>
+  </div>
 
 
   <nav class="main-menu" id="mainMenu" aria-label="منوی اصلی ATSUN">
