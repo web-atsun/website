@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATSUN | شبیه‌ساز سیستم برق مستقل از شبکه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f141b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 520px at 18% 0%, rgba(56, 189, 248, 0.10), transparent 60%),
+      radial-gradient(820px 520px at 86% 12%, rgba(251, 191, 36, 0.08), transparent 60%),
+      radial-gradient(720px 520px at 50% 100%, rgba(52, 211, 153, 0.06), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 38px 38px;
+    -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 82%);
+    mask-image: radial-gradient(ellipse at center, black 25%, transparent 82%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 26px 22px 40px;
+  }
+
+  /* ---------- Header ---------- */
+  .top-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 16px;
+  }
+  .logo-box {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    box-shadow: 0 10px 26px rgba(14, 165, 233, 0.32);
+    color: #04151f;
+    flex: none;
+  }
+  h1 {
+    font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+    font-weight: 900;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+  }
+  .subtitle {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 500;
+  }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, rgba(26, 33, 46, 0.88), rgba(17, 23, 33, 0.92));
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 22px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+  }
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 18px 6px;
+  }
+  .stage-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-title::before {
+    content: "";
+    width: 4px; height: 16px; border-radius: 4px;
+    background: linear-gradient(180deg, #38bdf8, #34d399);
+  }
+
+  /* ===== لوگوی ATSUN بالا سمت چپ ===== */
+  .atsun-logo {
+    direction: ltr;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 5px 13px 4px;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(28, 53, 94, 0.08);
+    flex: none;
+  }
+  .atsun-logo svg {
+    display: block;
+    height: 27px;
+    width: auto;
+  }
+
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 2px 6px 0;
+  }
+  #schematic {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 520px;
+    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  }
+
+  /* ---------- SVG styles ---------- */
+  .wire-base {
+    fill: none;
+    stroke: #334155;
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .wire-glow {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.35s ease, stroke 0.35s ease;
+  }
+  .wire-flow {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.45;
+    transition: stroke 0.35s ease, opacity 0.35s ease;
+  }
+  .wire-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .grid-cut-badge {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .grid-cut-badge rect {
+    fill: rgba(69, 10, 10, 0.94);
+    stroke: #ef4444;
+    stroke-width: 1.2;
+  }
+  .grid-cut-badge text {
+    fill: #fca5a5;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .node-box {
+    fill: rgba(23, 30, 42, 0.95);
+    stroke: #475569;
+    stroke-width: 1.6;
+    transition: stroke 0.4s ease;
+  }
+  .node-glow {
+    fill: none;
+    stroke: #38bdf8;
+    stroke-width: 11;
+    opacity: 0;
+    transition: opacity 0.4s ease, stroke 0.4s ease;
+  }
+  .node.active .node-box { stroke-width: 2.2; }
+  .node-icon { color: #94a3b8; transition: color 0.4s ease; }
+  .node-title {
+    fill: #f8fafc;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    user-select: none;
+  }
+  .node-subtitle {
+    fill: #94a3b8;
+    font-size: 13px;
+    font-weight: 500;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .node-status {
+    font-size: 12.3px;
+    font-weight: 700;
+    transition: fill 0.3s ease;
+    user-select: none;
+  }
+  .status-dot { transition: fill 0.35s ease; }
+  .dot-ring {
+    fill: none;
+    stroke-width: 2;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node.active .dot-ring {
+    animation: dotPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes dotPing {
+    0% { transform: scale(1); opacity: 0.75; }
+    75%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+  .bat-bar-bg {
+    fill: #0b1220;
+    stroke: #334155;
+    stroke-width: 1.2;
+  }
+  .bat-bar-fill { transition: fill 0.35s ease; }
+  .bat-pct {
+    fill: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.92);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    letter-spacing: 0.4px;
+    user-select: none;
+  }
+
+  /* ===== انیمیشن اینورتر فقط روی filter (بدون transform/scale) ===== */
+  #node-inverter.switching {
+    animation: invSwitch 0.58s ease-out;
+  }
+  @keyframes invSwitch {
+    0%   { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+    35%  { filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.9)); }
+    100% { filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0)); }
+  }
+
+  /* ---------- Switch Bar ---------- */
+  .switch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 18px 18px 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.08);
+    margin-top: 2px;
+  }
+  .sw-text {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5b6b80;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    user-select: none;
+  }
+  .sw-text.on {
+    color: #34d399;
+    text-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+  }
+  .sw-text.off {
+    color: #f87171;
+    text-shadow: 0 0 14px rgba(248, 113, 113, 0.55);
+  }
+  .power-switch {
+    direction: ltr;
+    width: 80px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.85);
+    position: relative;
+    cursor: pointer;
+    padding: 0;
+    flex: none;
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+  }
+  .power-switch:focus-visible {
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.4);
+  }
+  .power-switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: transform 0.32s cubic-bezier(0.3, 1.45, 0.5, 1), background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .power-switch[aria-checked="true"] {
+    background: rgba(52, 211, 153, 0.20);
+    border-color: rgba(52, 211, 153, 0.65);
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.22), inset 0 0 14px rgba(52, 211, 153, 0.16);
+  }
+  .power-switch[aria-checked="true"] .knob {
+    transform: translateX(40px);
+    background: #34d399;
+    box-shadow: 0 0 14px rgba(52, 211, 153, 0.9);
+  }
+  .power-switch[aria-checked="false"] {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.55);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.16), inset 0 0 14px rgba(239, 68, 68, 0.10);
+  }
+  .power-switch[aria-checked="false"] .knob {
+    transform: translateX(0);
+    background: #f87171;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+  }
+
+  .caption {
+    text-align: center;
+    font-size: 12.6px;
+    line-height: 1.8;
+    font-weight: 600;
+    color: #9db0c6;
+    padding: 2px 18px 16px;
+    transition: color 0.3s ease;
+    min-height: 42px;
+  }
+  .caption.normal { color: #6ee7b7; }
+  .caption.outage { color: #fcd34d; }
+  .caption.depleted { color: #fca5a5; }
+
+
+  /* ===== Scenario selector — adapted from the original switch control ===== */
+  .scenario-buttons{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;width:100%;}
+  .scenario-btn{direction:rtl;min-width:145px;padding:10px 20px;border-radius:999px;border:1px solid rgba(148,163,184,.30);background:rgba(15,23,42,.88);color:#cbd5e1;font:800 13px 'Vazirmatn',Tahoma,sans-serif;cursor:pointer;transition:all .28s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+  .scenario-btn:hover{transform:translateY(-2px);border-color:rgba(231,185,140,.7);color:#fff}
+  .scenario-btn[aria-pressed="true"]{background:linear-gradient(135deg,#f3d1ae,#d9a878);border-color:#f6d9bb;color:#17263b;box-shadow:0 7px 22px rgba(231,185,140,.22),inset 0 1px 0 #fff}
+  .scenario-btn .scenario-icon{font-size:16px;margin-left:7px}
+  .flow-particle{fill:#fff;filter:url(#pGlow)}
+  .wire-flow{stroke-dasharray:8 13;animation:wireDash 1s linear infinite;stroke-width:4;opacity:0;transition:opacity .35s ease}
+  .wire-flow.active{opacity:.9}
+  @keyframes wireDash{to{stroke-dashoffset:-42}}
+  #node-pv .node-icon{color:#fbbf24}
+  @media(max-width:640px){.scenario-btn{min-width:calc(50% - 8px);padding:10px 12px;font-size:12px}.scenario-btn:last-child{min-width:calc(50% - 8px)}}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 640px) {
+    .app { padding: 14px 12px 26px; }
+    .stage-topbar { padding: 12px 14px 4px; }
+    .switch-bar { padding: 14px 14px 6px; }
+    .atsun-logo svg { height: 22px; }
+  }
+  /* =========================
+     پس‌زمینه: دیوار پنل خورشیدی
+     ========================= */
+  .pv-scene{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #01050c;
+  }
+
+  .pv-wall{
+    position: absolute;
+    left: -32%;
+    top: -32%;
+    width: 164%;
+    height: 164%;
+    transform:
+      perspective(1950px)
+      rotateX(23deg)
+      rotateZ(-10deg)
+      scale(1.10);
+    transform-origin: 50% 50%;
+  }
+
+  .pv-wall svg{
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pv-sun{
+    position: absolute;
+    top: -24vmax;
+    left: -20vmax;
+    width: 52vmax;
+    height: 52vmax;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle,
+        rgba(255, 200, 120, 0.40) 0%,
+        rgba(255, 160, 60, 0.13) 46%,
+        transparent 72%);
+    filter: blur(40px);
+    opacity: 0.58;
+    animation: sunPulse 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes sunPulse{
+    from{ transform: scale(1);    opacity: 0.46; }
+    to  { transform: scale(1.12); opacity: 0.70; }
+  }
+
+  .pv-sheen{
+    position: absolute;
+    inset: -45%;
+    background:
+      linear-gradient(
+        115deg,
+        transparent 44%,
+        rgba(150, 205, 255, 0.09) 50%,
+        transparent 56%
+      );
+    mix-blend-mode: screen;
+    animation: pvSheen 14s ease-in-out infinite;
+  }
+
+  @keyframes pvSheen{
+    0%, 100%{ transform: translateX(-55%); }
+    50%     { transform: translateX(55%); }
+  }
+
+  .pv-vignette{
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse at 50% 46%,
+        rgba(2, 7, 15, 0.06) 0%,
+        rgba(2, 7, 15, 0.50) 64%,
+        rgba(2, 7, 15, 0.93) 100%
+      );
+  }
+
+
+
+  /* ATSUN visual system — photovoltaic hero background + premium glass UI */
+  :root { --atsun-navy:#1A3667; --atsun-gold:#e7b98c; }
+  body {
+    background:#01050c !important;
+    color:#f5f8ff !important;
+    min-height:100vh;
+    font-family:'Vazirmatn',Tahoma,sans-serif;
+  }
+  body::before { opacity:.28; z-index:0; }
+  .pv-scene { z-index:0; }
+  .pv-wall { opacity:.92; }
+  .pv-vignette {
+    background:radial-gradient(ellipse at 50% 38%, rgba(2,7,15,.16) 0%, rgba(2,7,15,.60) 65%, rgba(2,7,15,.91) 100%);
+  }
+  .app {
+    z-index:1;
+    width:min(1180px,100%);
+    max-width:1180px;
+    padding:clamp(18px,3vw,38px) clamp(14px,2.6vw,30px) 42px;
+  }
+  .top-header {
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:15px 18px;
+    margin:0 0 20px;
+    border:1px solid rgba(255,255,255,.20);
+    border-radius:20px;
+    background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(238,244,253,.82));
+    box-shadow:0 18px 50px rgba(0,0,0,.26),inset 0 1px 0 #fff;
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+  }
+  .logo-box.atsun-brand {
+    width:clamp(112px,16vw,170px);
+    height:auto;
+    min-height:48px;
+    padding:9px 12px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#fff;
+    color:var(--atsun-navy);
+    box-shadow:0 5px 18px rgba(26,54,103,.12),inset 0 0 0 1px rgba(26,54,103,.08);
+  }
+  .logo-box.atsun-brand svg { width:100%; height:auto; display:block; }
+  h1 { color:var(--atsun-navy); font-size:clamp(1.12rem,2.3vw,1.65rem); font-weight:800; }
+  .subtitle { color:#526783; font-size:clamp(11px,1.25vw,13px); }
+  .stage {
+    border:1px solid rgba(224,237,255,.24);
+    border-radius:24px;
+    background:linear-gradient(145deg,rgba(7,19,39,.88),rgba(9,25,49,.78));
+    box-shadow:0 28px 75px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(13px);
+    -webkit-backdrop-filter:blur(13px);
+  }
+  .stage-topbar { padding:19px 22px 10px; }
+  .stage-title { color:#f3f7ff; font-size:14px; }
+  .stage-title::before { background:linear-gradient(180deg,#e7b98c,#f4d7b7); }
+  .atsun-logo {
+    background:rgba(255,255,255,.96);
+    padding:7px 13px;
+    border-radius:10px;
+    box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 0 0 1px rgba(26,54,103,.08);
+  }
+  .atsun-logo svg { display:block; height:27px; width:auto; }
+  .svg-wrap { padding:10px 14px 2px; }
+  #schematic { filter:drop-shadow(0 10px 22px rgba(0,0,0,.18)); }
+  .switch-bar { border-top-color:rgba(226,238,255,.13); padding-top:20px; }
+  .sw-text { color:#c4d1e3; }
+  .caption { color:#c4d1e3; }
+  .caption.normal { color:#8de7c3; }
+  .caption.outage { color:#f5d28c; }
+  .caption.depleted { color:#ffaaaa; }
+  @media(max-width:640px) {
+    .top-header { gap:12px; padding:12px; border-radius:16px; }
+    .logo-box.atsun-brand { width:92px; min-height:40px; padding:7px; }
+    .stage { border-radius:18px; }
+    .stage-topbar { padding:13px 13px 6px; }
+    .atsun-logo svg { height:22px; }
+    .svg-wrap { padding-left:2px; padding-right:2px; }
+  }
+
+</style>
+</head>
+<body>
+  <div class="pv-scene" aria-hidden="true">
+
+    <div class="pv-wall">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           xmlns:xlink="http://www.w3.org/1999/xlink"
+           viewBox="0 0 1600 1000"
+           preserveAspectRatio="xMidYMid slice">
+
+        <defs>
+          <linearGradient id="frameGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0"    stop-color="#f6f9fd"/>
+            <stop offset="0.15" stop-color="#dde6f0"/>
+            <stop offset="0.50" stop-color="#c2cddb"/>
+            <stop offset="0.85" stop-color="#a3b1c4"/>
+            <stop offset="1"    stop-color="#8d9cb0"/>
+          </linearGradient>
+
+          <linearGradient id="cellGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0"    stop-color="#0b1a33"/>
+            <stop offset="0.42" stop-color="#112a46"/>
+            <stop offset="0.72" stop-color="#0b1a2c"/>
+            <stop offset="1"    stop-color="#060e1b"/>
+          </linearGradient>
+
+          <radialGradient id="skyRefl" cx="0.24" cy="0.04" r="0.60">
+            <stop offset="0"    stop-color="#74bcff" stop-opacity="0.72"/>
+            <stop offset="0.16" stop-color="#3f92f2" stop-opacity="0.52"/>
+            <stop offset="0.42" stop-color="#2166cb" stop-opacity="0.24"/>
+            <stop offset="0.72" stop-color="#1a4d9e" stop-opacity="0.07"/>
+            <stop offset="1"    stop-color="#1a4d9e" stop-opacity="0"/>
+          </radialGradient>
+
+          <clipPath id="innerClip">
+            <rect x="14" y="14" width="972" height="532"/>
+          </clipPath>
+
+          <pattern id="cell" x="14" y="14" width="81" height="44.333" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="79" height="42.333" fill="url(#cellGrad)"/>
+
+            <path d="M0 .7H79M0 1.9H79M0 3.1H79M0 4.3H79M0 5.5H79M0 6.7H79M0 7.9H79M0 9.1H79M0 10.3H79M0 11.5H79M0 12.7H79M0 13.9H79M0 15.1H79M0 16.3H79M0 17.5H79M0 18.7H79M0 19.9H79M0 21.1H79M0 22.3H79M0 23.5H79M0 24.7H79M0 25.9H79M0 27.1H79M0 28.3H79M0 29.5H79M0 30.7H79M0 31.9H79M0 33.1H79M0 34.3H79M0 35.5H79M0 36.7H79M0 37.9H79M0 39.1H79M0 40.3H79M0 41.5H79"
+                  stroke="#a9c7ee" stroke-width="0.28" opacity="0.34"/>
+
+            <path d="M3.95 0V42.33M11.85 0V42.33M19.75 0V42.33M27.65 0V42.33M35.55 0V42.33M43.45 0V42.33M51.35 0V42.33M59.25 0V42.33M67.15 0V42.33M75.05 0V42.33"
+                  stroke="#dcebfc" stroke-width="0.62" opacity="0.56"/>
+
+            <path d="M4.45 0V42.33M12.35 0V42.33M20.25 0V42.33M28.15 0V42.33M36.05 0V42.33M43.95 0V42.33M51.85 0V42.33M59.75 0V42.33M67.65 0V42.33M75.55 0V42.33"
+                  stroke="#ffffff" stroke-width="0.18" opacity="0.28"/>
+
+            <rect x="0.25" y="0.25" width="78.5" height="41.83" fill="none"
+                  stroke="#587aa3" stroke-width="0.3" opacity="0.45"/>
+          </pattern>
+
+          <pattern id="cellVar" x="14" y="14" width="243" height="133" patternUnits="userSpaceOnUse">
+            <rect x="0"   y="0"     width="79" height="42.33" fill="#ffffff" opacity="0.05"/>
+            <rect x="162" y="44.33" width="79" height="42.33" fill="#ffffff" opacity="0.03"/>
+            <rect x="81"  y="88.66" width="79" height="42.33" fill="#000000" opacity="0.16"/>
+            <rect x="0"   y="88.66" width="79" height="42.33" fill="#3f84d6" opacity="0.08"/>
+            <rect x="162" y="0"     width="79" height="42.33" fill="#000000" opacity="0.09"/>
+            <rect x="81"  y="0"     width="79" height="42.33" fill="#5a9be8" opacity="0.04"/>
+          </pattern>
+
+          <g id="module">
+            <rect x="4" y="6" width="1000" height="560" rx="3" fill="#000" opacity="0.55"/>
+            <rect x="0" y="0" width="1000" height="560" rx="3" fill="url(#frameGrad)"/>
+
+            <path d="M3 1 H997" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4"/>
+            <path d="M1 3 V557" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/>
+            <path d="M3 559 H997" stroke="#000000" stroke-opacity="0.3" stroke-width="1.6"/>
+            <path d="M999 3 V557" stroke="#000000" stroke-opacity="0.28" stroke-width="1.4"/>
+
+            <path d="M0 0 L14 14 M1000 0 L986 14 M0 560 L14 546 M1000 560 L986 546"
+                  stroke="#7c90a8" stroke-width="0.9" opacity="0.55"/>
+
+            <rect x="12" y="12" width="976" height="536" fill="#04090f"/>
+            <rect x="14" y="14" width="972" height="532" fill="#edf4fd"/>
+
+            <rect x="14" y="14" width="972" height="532" fill="url(#cell)"/>
+            <rect x="14" y="14" width="972" height="532" fill="url(#cellVar)"/>
+
+            <g clip-path="url(#innerClip)">
+              <rect x="14" y="14" width="972" height="532" fill="url(#skyRefl)"/>
+              <ellipse cx="260" cy="72" rx="180" ry="48" fill="#8cc8ff" opacity="0.13"/>
+              <ellipse cx="790" cy="60" rx="130" ry="30" fill="#6fb4f2" opacity="0.09"/>
+            </g>
+
+            <rect x="495" y="14" width="10" height="532" fill="#f3f8fe"/>
+            <rect x="498" y="14" width="1.5" height="532" fill="#c1d2e7" opacity="0.55"/>
+            <rect x="14" y="275" width="972" height="10" fill="#f3f8fe"/>
+            <rect x="14" y="278" width="972" height="1.5" fill="#c1d2e7" opacity="0.45"/>
+
+            <polygon points="14,14 430,14 14,350" fill="#ffffff" opacity="0.045"/>
+            <polygon points="730,14 986,14 986,230" fill="#ffffff" opacity="0.028"/>
+            <polygon points="14,440 290,546 14,546" fill="#ffffff" opacity="0.02"/>
+
+            <rect x="14" y="14" width="972" height="532" fill="none"
+                  stroke="#000000" stroke-opacity="0.3" stroke-width="2.4"/>
+            <rect x="12" y="12" width="976" height="536" fill="none"
+                  stroke="#000000" stroke-opacity="0.4" stroke-width="1.4"/>
+
+            <g>
+              <path d="M0 0 L40 0 L0 40 Z" fill="#e7b98c"/>
+              <path d="M0 0 L33 0 L0 33 Z" fill="#f3c9a0"/>
+              <path d="M0 0 L40 0 L0 40 Z" fill="none" stroke="#c89563" stroke-width="0.8" opacity="0.55"/>
+              <line x1="0" y1="40" x2="40" y2="0" stroke="#d9ac7c" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M1000 0 L960 0 L1000 40 Z" fill="#e7b98c"/>
+              <path d="M1000 0 L967 0 L1000 33 Z" fill="#f3c9a0"/>
+              <path d="M1000 0 L960 0 L1000 40 Z" fill="none" stroke="#c89563" stroke-width="0.8" opacity="0.55"/>
+              <line x1="1000" y1="40" x2="960" y2="0" stroke="#d9ac7c" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M0 560 L40 560 L0 520 Z" fill="#d5a573"/>
+              <path d="M0 560 L33 560 L0 527 Z" fill="#e2b58a"/>
+              <path d="M0 560 L40 560 L0 520 Z" fill="none" stroke="#b8834f" stroke-width="0.8" opacity="0.55"/>
+              <line x1="0" y1="520" x2="40" y2="560" stroke="#c99562" stroke-width="0.6" opacity="0.5"/>
+
+              <path d="M1000 560 L960 560 L1000 520 Z" fill="#d5a573"/>
+              <path d="M1000 560 L967 560 L1000 527 Z" fill="#e2b58a"/>
+              <path d="M1000 560 L960 560 L1000 520 Z" fill="none" stroke="#b8834f" stroke-width="0.8" opacity="0.55"/>
+              <line x1="1000" y1="520" x2="960" y2="560" stroke="#c99562" stroke-width="0.6" opacity="0.5"/>
+            </g>
+          </g>
+
+          <pattern id="modules" width="1012" height="572" patternUnits="userSpaceOnUse">
+            <rect width="1012" height="572" fill="#01050c"/>
+            <use href="#module" xlink:href="#module"/>
+          </pattern>
+
+          <linearGradient id="globalLight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0"    stop-color="#8cc4ff" stop-opacity="0.10"/>
+            <stop offset="0.45" stop-color="#8cc4ff" stop-opacity="0"/>
+            <stop offset="1"    stop-color="#000000" stop-opacity="0.30"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="1600" height="1000" fill="url(#modules)"/>
+        <rect x="0" y="0" width="1600" height="1000" fill="url(#globalLight)"/>
+      </svg>
+    </div>
+
+    <div class="pv-sun"></div>
+    <div class="pv-sheen"></div>
+    <div class="pv-vignette"></div>
+  </div>
+<div class="app">
+
+  <!-- ===== Header ===== -->
+  <header class="top-header">
+    <div class="logo-box atsun-brand"><svg viewBox="0 0 898 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ATSUN"><g fill="#1A3667"><path d="M229.03,190 L154.24,32 L153,31.28 L119,31.25 L116.34,32 L22.46,190 L67,190.49 L132,74.64 L133,75.03 L187.38,190 L188,190.51 L228,190.55 Z"/><path d="M287,190.5 L287.82,189 L287.84,70 L290,69.2 L347,68.85 L347.5,68 L347.47,32 L346,31.23 L195,31.23 L193,31.72 L192.74,67 L193.56,69 L251,69.32 L251.55,70 L251.82,190 L253,190.54 Z"/><path d="M491,180.48 L498.22,173 L503.19,165 L507.36,153 L508.43,145 L508.2,136 L505.38,124 L499.39,112 L495,106.57 L487,99.54 L482,96.52 L475,93.5 L468,91.65 L463,91.13 L402,91.11 L398,90.2 L395,88.29 L392.73,85 L391.81,78 L393,74.45 L394.88,72 L400,69.47 L488,69.28 L489.58,68 L508.79,32 L507,31.27 L398,31.37 L391,32.56 L385,34.59 L379,37.68 L372,42.76 L365.55,50 L360.46,59 L356.61,72 L356.21,79 L356.62,88 L359.55,99 L363.49,107 L371.97,117 L379,122.47 L387,126.35 L395,128.43 L403,129.24 L460,129.1 L465,129.66 L469,131.82 L471,134.3 L472.32,137 L472.49,143 L471,146.79 L469,149.19 L466,151.2 L463,152.02 L367,152.28 L353.73,179 L348.99,190 L350,190.56 L465,190.4 L472,189.39 L479,187.36 L485,184.53 Z"/><path d="M669.2,175 L675.4,167 L679.26,159 L681.27,152 L682.44,143 L682.47,36 L682,31.54 L647,31.27 L645.33,32 L645.28,139 L644,143.94 L641,148.28 L636,151.23 L631,152.03 L572,151.87 L567,150.34 L562.92,147 L560.69,143 L559.83,135 L559.79,32 L559,31.29 L523,31.29 L522.15,32 L522.4,147 L523.72,154 L526.55,162 L530.51,169 L536.4,176 L546,183.59 L554,187.3 L562,189.54 L571,190.49 L635,190.45 L643,189.54 L653,186.42 L662,181.35 Z"/><path d="M859.18,190 L859.47,36 L859,31.44 L823,31.26 L821.42,32 L821,113.61 L782.38,70 L747,31.37 L704,31.31 L702.14,32 L710.62,42 L807.12,146 L845.79,189 L848,190.47 Z M841.71,190 L841.64,189 L796,138.85 L702,37.52 L701.32,39 L701.69,92 L737,130.05 L790,189.57 L792,190.49 L841,190.51 Z M738,190.31 L738.57,189 L738.55,137 L736.54,134 L702,97.21 L701.28,98 L701.53,190 L703,190.52 Z"/><path d="M387 10 L461 100" fill="none" stroke="#ffffff" stroke-width="4.5"/></g></svg></div>
+    <div>
+      <h1>نیروگاه خورشیدی (Solar Power System)</h1>
+      <div class="subtitle">نمایش رفتار نیروگاه در روز آفتابی، هوای ابری و شب</div>
+    </div>
+  </header>
+
+  <!-- ===== Stage ===== -->
+  <section class="stage">
+    <div class="stage-topbar">
+      <!-- متن سمت راست -->
+      <div class="stage-title">سناریوهای عملکرد نیروگاه خورشیدی</div>
+
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="schematic" viewBox="0 0 1000 570" role="img" aria-label="شماتیک نیروگاه خورشیدی شامل پنل، اینورتر، شبکه، باتری و مصرف‌کننده">
+        <defs>
+          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".10"/><stop offset="55%" stop-color="#fbbf24" stop-opacity=".04"/><stop offset="100%" stop-color="#0f141b" stop-opacity="0"/></radialGradient>
+          <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(148,163,184,.10)"/></pattern>
+          <linearGradient id="batGradCharge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+          <linearGradient id="batGradDischarge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+          <linearGradient id="batGradFull" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#34d399"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+          <filter id="pGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect x="0" y="0" width="1000" height="570" fill="url(#dotGrid)"/><ellipse cx="500" cy="280" rx="440" ry="250" fill="url(#centerGlow)"/>
+        <g id="wires-layer">
+          <path id="wire-pv-inv" class="wire-base" d="M500 140V185"/><path id="wire-pv-inv-glow" class="wire-glow" d="M500 140V185"/><path id="wire-pv-inv-flow" class="wire-flow" d="M500 140V185"/><g id="particles-pv-inv"></g>
+          <path id="wire-grid-inv" class="wire-base" d="M295 255H390"/><path id="wire-grid-inv-glow" class="wire-glow" d="M295 255H390"/><path id="wire-grid-inv-flow" class="wire-flow" d="M295 255H390"/><g id="particles-grid-inv"></g>
+          <path id="wire-inv-user" class="wire-base" d="M610 255H705"/><path id="wire-inv-user-glow" class="wire-glow" d="M610 255H705"/><path id="wire-inv-user-flow" class="wire-flow" d="M610 255H705"/><g id="particles-inv-user"></g>
+          <path id="wire-inv-bat" class="wire-base" d="M500 325V410"/><path id="wire-inv-bat-glow" class="wire-glow" d="M500 325V410"/><path id="wire-inv-bat-flow" class="wire-flow" d="M500 325V410"/><g id="particles-inv-bat"></g>
+        </g>
+        <g font-family="Vazirmatn,Tahoma,sans-serif" font-weight="700" text-anchor="middle">
+          <text id="label-pv-wire" class="wire-label" x="520" y="166" text-anchor="start" fill="#fbbf24">DC خورشیدی</text>
+          <text id="label-grid-wire" class="wire-label" x="342" y="241" fill="#38bdf8">شبکه</text>
+          <text id="label-user-wire" class="wire-label" x="657" y="241" fill="#34d399">خروجی AC</text>
+          <text id="label-bat-wire" class="wire-label" x="515" y="372" text-anchor="start" fill="#facc15">شارژ باتری</text>
+        </g>
+        <g id="node-pv" class="node" transform="translate(390,0)">
+          <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/><circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90,10)"><rect x="0" y="0" width="40" height="29" rx="3" fill="#153b62" stroke="currentColor" stroke-width="2"/><path d="M13 0V29M27 0V29M0 10H40M0 20H40M20 29V35M10 35H30" fill="none" stroke="currentColor" stroke-width="1.4"/></g>
+          <text class="node-title" x="110" y="82" text-anchor="middle">PV Panels</text><text class="node-subtitle" x="110" y="101" text-anchor="middle">پنل‌های خورشیدی</text><text id="pv-status" class="node-status" x="110" y="122" text-anchor="middle">تولید فعال</text>
+        </g>
+        <g id="node-grid" class="node" transform="translate(75,185)">
+          <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/><circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90,12)"><path d="M20 4L13 35M20 4L27 35M10 13H30M7 21H33M14 35H26M15 13L20 35M25 13L20 35" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">Grid</text><text class="node-subtitle" x="110" y="99" text-anchor="middle">شبکه برق شهر</text><text id="grid-status" class="node-status" x="110" y="121" text-anchor="middle">آماده‌به‌کار</text>
+        </g>
+        <g id="node-inverter" class="node" transform="translate(390,185)">
+          <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/><circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90,12)"><rect x="4" y="9" width="32" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 20C11.5 13 14.5 13 17 20S22.5 27 25 20S29 14.5 31 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">Inverter</text><text class="node-subtitle" x="110" y="99" text-anchor="middle">اینورتر</text><text id="inv-status" class="node-status" x="110" y="121" text-anchor="middle">تبدیل انرژی</text>
+        </g>
+        <g id="node-user" class="node" transform="translate(705,185)">
+          <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/><circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90,12)"><path d="M5 20L20 7L35 20M9.5 18.5V33H30.5V18.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M21.5 13.5L16.5 22.5H20.5L18 31L25.5 20.5H21L23.8 13.5Z" fill="currentColor"/></g>
+          <text class="node-title" x="110" y="80" text-anchor="middle">User</text><text class="node-subtitle" x="110" y="99" text-anchor="middle">مصرف‌کننده</text><text id="user-status" class="node-status" x="110" y="121" text-anchor="middle">تغذیه از خورشید</text>
+        </g>
+        <g id="node-battery" class="node" transform="translate(390,410)">
+          <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/><circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
+          <g class="node-icon" transform="translate(90,8)"><rect x="3" y="10" width="31" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="35.5" y="15.5" width="3.5" height="9" rx="1.2" fill="currentColor"/><path d="M21 13.5L16.2 21H20.2L17.6 27L24.2 19.2H20.2L22.8 13.5Z" fill="currentColor"/></g>
+          <text class="node-title" x="110" y="66" text-anchor="middle">Battery</text><text id="bat-subtitle" class="node-subtitle" x="110" y="85" text-anchor="middle">در حال شارژ</text>
+          <rect class="bat-bar-bg" x="22" y="95" width="176" height="24" rx="8"/><rect id="bat-fill" class="bat-bar-fill" x="25" y="98" width="136" height="18" rx="5" fill="url(#batGradCharge)"/><text id="bat-pct" class="bat-pct" x="110" y="112" text-anchor="middle">80%</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- ===== Scenario controls ===== -->
+    <div class="switch-bar">
+      <div class="scenario-buttons" role="group" aria-label="انتخاب سناریوی عملکرد نیروگاه">
+        <button type="button" class="scenario-btn" data-mode="day" aria-pressed="true"><span class="scenario-icon">☀</span>روز آفتابی</button>
+        <button type="button" class="scenario-btn" data-mode="cloudy" aria-pressed="false"><span class="scenario-icon">☁</span>هوای ابری</button>
+        <button type="button" class="scenario-btn" data-mode="night" aria-pressed="false"><span class="scenario-icon">☾</span>شب</button>
+      </div>
+    </div>
+    <div id="caption" class="caption normal">پنل‌ها برق مصرف‌کننده را تأمین می‌کنند و انرژی مازاد باتری را شارژ می‌کند.</div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const buttons = Array.from(document.querySelectorAll('.scenario-btn'));
+  const wires = {
+    pv: {flow:$('wire-pv-inv-flow'),glow:$('wire-pv-inv-glow')},
+    grid: {flow:$('wire-grid-inv-flow'),glow:$('wire-grid-inv-glow')},
+    user: {flow:$('wire-inv-user-flow'),glow:$('wire-inv-user-glow')},
+    bat: {flow:$('wire-inv-bat-flow'),glow:$('wire-inv-bat-glow')}
+  };
+
+  // مدل انرژی نمونه: بار 2kW، ظرفیت باتری 10kWh؛ زمان شبیه‌سازی سریع‌شده است.
+  const LOAD_KW = 2;
+  const BATTERY_KWH = 10;
+  const BATTERY_SOC_RATE = 5; // تغییر شارژ باتری: 5 واحد درصد در هر ثانیه؛ صفر تا صد در 20 ثانیه
+  const modes = {
+    day:    {title:'روز آفتابی', solarKW:4.0, pvText:'تولید کافی', description:'پنل‌ها بار مصرف‌کننده را تأمین می‌کنند؛ فقط توان مازاد باتری را شارژ می‌کند.'},
+    cloudy: {title:'هوای ابری', solarKW:0.7, pvText:'تولید محدود', description:'تولید پنل از مصرف کمتر است؛ باتری کسری توان را جبران می‌کند و پس از تخلیه، شبکه وارد مدار می‌شود.'},
+    night:  {title:'شب', solarKW:0, pvText:'بدون تولید', description:'تولید خورشیدی صفر است؛ باتری بار را تأمین می‌کند و پس از رسیدن شارژ به صفر، شبکه برق جایگزین می‌شود.'}
+  };
+
+  let activeMode = 'day';
+  let batterySOC = 65;
+  let last = 0, raf = 0, phase = 0, uiAccumulator = 0;
+  let currentFlow = {pv:false, grid:false, user:true, bat:true, batDirection:'charge'};
+
+  function styleNode(key,color,status,iconColor=color,active=true){
+    const n=$('node-'+key); if(!n)return;
+    const box=n.querySelector('.node-box'), glow=n.querySelector('.node-glow');
+    const dot=n.querySelector('.status-dot'), ring=n.querySelector('.dot-ring');
+    const icon=n.querySelector('.node-icon');
+    n.classList.toggle('active',active);
+    box.style.stroke=color;glow.style.stroke=color;glow.style.opacity=active?'.25':'0';
+    dot.style.fill=color;ring.style.stroke=color;icon.style.color=iconColor;
+    const t=n.querySelector('.node-status');if(t){t.textContent=status;t.style.fill=color;}
+  }
+  function setWire(key,on,color,reverse=false){
+    const w=wires[key];w.flow.style.stroke=color;w.glow.style.stroke=color;
+    w.flow.classList.toggle('active',on);w.glow.style.opacity=on?'.18':'0';
+    w.flow.style.animationDirection=reverse?'reverse':'normal';
+  }
+  function render(){
+    const m=modes[activeMode];
+    const solar=m.solarKW;
+    const solarServesLoad=Math.min(solar,LOAD_KW);
+    const surplus=Math.max(0,solar-LOAD_KW);
+    const deficit=Math.max(0,LOAD_KW-solar);
+    const batteryCanCharge=surplus>0 && batterySOC<99.99;
+    const batteryCanDischarge=deficit>0 && batterySOC>0.01;
+    const gridNeeded=deficit>0 && !batteryCanDischarge;
+    const batteryCharging=batteryCanCharge;
+    const batteryDischarging=batteryCanDischarge;
+    const batteryIdle=!batteryCharging&&!batteryDischarging;
+
+    const userSource = gridNeeded ? (solar>0?'خورشیدی + شبکه':'شبکه برق') :
+      batteryDischarging ? (solar>0?'خورشیدی + باتری':'باتری') :
+      solar>0 ? 'خورشیدی' : 'شبکه برق';
+
+    $('pv-status').textContent=m.pvText;
+    $('grid-status').textContent=gridNeeded?'تأمین برق مصرف‌کننده':(activeMode==='day'?'بدون استفاده':'آماده‌به‌کار');
+    $('bat-subtitle').textContent=batteryCharging?'در حال شارژ':batteryDischarging?'در حال دشارژ':batterySOC>=99.99?'شارژ کامل':'تخلیه شده';
+    $('user-status').textContent='تغذیه از '+userSource;
+    $('inv-status').textContent='تبدیل و مدیریت انرژی';
+
+    $('label-pv-wire').textContent=solar>0?'DC خورشیدی':'بدون تولید';
+    $('label-pv-wire').style.fill=solar>0?'#fbbf24':'#64748b';
+    $('label-grid-wire').textContent=gridNeeded?'تأمین از شبکه':'شبکه آماده‌به‌کار';
+    $('label-grid-wire').style.fill=gridNeeded?'#60a5fa':'#64748b';
+    $('label-user-wire').textContent='خروجی AC';$('label-user-wire').style.fill='#34d399';
+    $('label-bat-wire').textContent=batteryCharging?'شارژ باتری':batteryDischarging?'دشارژ باتری':batterySOC>=99.99?'باتری پر':'باتری خالی';
+    $('label-bat-wire').style.fill=batteryCharging?'#34d399':batteryDischarging?'#fb923c':'#64748b';
+
+    setWire('pv',solar>0,'#fbbf24');
+    setWire('grid',gridNeeded,'#60a5fa');
+    setWire('user',true,'#34d399');
+    setWire('bat',batteryCharging||batteryDischarging,batteryCharging?'#34d399':'#fb923c',batteryDischarging);
+    currentFlow={pv:solar>0,grid:gridNeeded,user:true,bat:batteryCharging||batteryDischarging,batDirection:batteryDischarging?'discharge':'charge'};
+
+    styleNode('pv',solar>0?'#fbbf24':'#64748b',m.pvText,solar>0?'#fde68a':'#64748b',solar>0);
+    styleNode('grid',gridNeeded?'#60a5fa':'#64748b',gridNeeded?'در حال تأمین برق':(activeMode==='day'?'بدون استفاده':'آماده‌به‌کار'),gridNeeded?'#93c5fd':'#94a3b8',gridNeeded);
+    styleNode('inverter','#38bdf8','فعال','#67e8f9',true);
+    styleNode('user','#34d399','در حال تغذیه','#6ee7b7',true);
+    styleNode('battery',batteryCharging?'#34d399':batteryDischarging?'#fb923c':'#94a3b8',$('bat-subtitle').textContent,batteryCharging?'#6ee7b7':batteryDischarging?'#fdba74':'#94a3b8',true);
+
+    const pct=Math.max(0,Math.min(100,batterySOC));
+    $('bat-fill').setAttribute('width',(170*pct/100).toFixed(1));
+    $('bat-fill').style.fill=batteryCharging?'url(#batGradFull)':batteryDischarging?'url(#batGradDischarge)':'url(#batGradCharge)';
+    $('bat-pct').textContent=Math.round(pct)+'%';
+
+    let desc=m.description;
+    if(activeMode==='day') desc += batterySOC>=99.99?' باتری کاملاً شارژ شده و شارژ متوقف است.':'';
+    if(deficit>0 && batterySOC<=0.01) desc='باتری کاملاً تخلیه شده است؛ برای جلوگیری از قطع برق، شبکه به‌صورت خودکار بار مصرف‌کننده را تأمین می‌کند.';
+    $('caption').className='caption '+(gridNeeded?'depleted':batteryDischarging?'outage':'normal');
+    $('caption').textContent=m.title+' — '+desc+' | شارژ باتری: '+Math.round(pct)+'٪';
+    $('caption').setAttribute('aria-live','polite');
+  }
+
+  function activate(mode){
+    if(!modes[mode])return;
+    activeMode=mode;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    render();
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.mode)));
+
+  function animate(now){
+    const dt=last?Math.min((now-last)/1000,.1):0;last=now;phase=(phase+dt*.7)%1;
+    const m=modes[activeMode];
+    const netKW=m.solarKW-LOAD_KW;
+    // خالص توان مثبت باتری را شارژ می‌کند؛ خالص توان منفی آن را تخلیه می‌کند.
+    if(netKW>0 && batterySOC<100){
+      batterySOC=Math.min(100,batterySOC+BATTERY_SOC_RATE*dt);
+    }else if(netKW<0 && batterySOC>0){
+      batterySOC=Math.max(0,batterySOC-BATTERY_SOC_RATE*dt);
+    }
+    uiAccumulator+=dt;
+    if(uiAccumulator>=.2){render();uiAccumulator=0;}
+
+    Object.entries(wires).forEach(([key,w])=>{
+      if(!w.flow.classList.contains('active'))return;
+      const dot=$(key==='pv'?'particles-pv-inv':key==='grid'?'particles-grid-inv':key==='user'?'particles-inv-user':'particles-inv-bat');
+      if(!dot)return;dot.innerHTML='';const len=w.flow.getTotalLength();
+      for(let i=0;i<3;i++){
+        let progress=(phase+i/3)%1;
+        if(key==='bat'&&currentFlow.batDirection==='discharge')progress=1-progress;
+        const p=w.flow.getPointAtLength(progress*len);
+        const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',3.1);
+        c.setAttribute('class','flow-particle');c.setAttribute('fill',w.flow.style.stroke);dot.appendChild(c);
+      }
+    });
+    raf=requestAnimationFrame(animate);
+  }
+  window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);raf=0;});
+  window.addEventListener('pageshow',()=>{if(!raf){last=0;raf=requestAnimationFrame(animate);}});
+  activate('day');raf=requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
