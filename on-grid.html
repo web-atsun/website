@@ -714,16 +714,14 @@
           <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".10"/><stop offset="55%" stop-color="#fbbf24" stop-opacity=".04"/><stop offset="100%" stop-color="#0f141b" stop-opacity="0"/></radialGradient>
           <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="rgba(148,163,184,.10)"/></pattern>
           <filter id="pGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          <marker id="arrowGold" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#fbbf24"/></marker>
-          <marker id="arrowBlue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#60a5fa"/></marker>
           <marker id="arrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#34d399"/></marker>
         </defs>
         <rect x="0" y="0" width="1000" height="445" fill="url(#dotGrid)"/>
         <ellipse cx="500" cy="220" rx="440" ry="210" fill="url(#centerGlow)"/>
         <g id="wires-layer">
-          <path id="wire-pv-inv" class="wire-base" d="M500 150V235"/>
-          <path id="wire-pv-inv-glow" class="wire-glow" d="M500 150V235"/>
-          <path id="wire-pv-inv-flow" class="wire-flow" d="M500 150V235"/>
+          <path id="wire-pv-inv" class="wire-base" d="M690 305H610"/>
+          <path id="wire-pv-inv-glow" class="wire-glow" d="M690 305H610"/>
+          <path id="wire-pv-inv-flow" class="wire-flow" d="M690 305H610"/>
           <g id="particles-pv-inv"></g>
           <path id="wire-grid-inv" class="wire-base" d="M295 305H390"/>
           <path id="wire-grid-inv-glow" class="wire-glow" d="M295 305H390"/>
@@ -731,10 +729,10 @@
           <g id="particles-grid-inv"></g>
         </g>
         <g font-family="Vazirmatn,Tahoma,sans-serif" font-weight="700" text-anchor="middle">
-          <text id="label-pv-wire" class="wire-label" x="520" y="198" text-anchor="start" fill="#fbbf24">DC خورشیدی</text>
+          <text id="label-pv-wire" class="wire-label" x="650" y="295" text-anchor="middle" fill="#fbbf24">DC خورشیدی</text>
           <text id="label-grid-wire" class="wire-label" x="342" y="291" fill="#34d399">تزریق به شبکه</text>
         </g>
-        <g id="node-pv" class="node" transform="translate(390,10)">
+        <g id="node-pv" class="node" transform="translate(690,235)">
           <rect class="node-glow" width="220" height="140" rx="18"/><rect class="node-box" width="220" height="140" rx="18"/>
           <circle class="dot-ring" cx="198" cy="20" r="5.5"/><circle class="status-dot" cx="198" cy="20" r="5.5"/>
           <g class="node-icon" transform="translate(90,10)"><rect x="0" y="0" width="40" height="29" rx="3" fill="#153b62" stroke="currentColor" stroke-width="2"/><path d="M13 0V29M27 0V29M0 10H40M0 20H40M20 29V35M10 35H30" fill="none" stroke="currentColor" stroke-width="1.4"/></g>
@@ -830,6 +828,7 @@
       w.flow.setAttribute('marker-start',on?'url(#arrowGreen)':'');
       w.flow.setAttribute('marker-end','');
     }
+    // سیم DC (pv) بدون فلش؛ فقط ذرات متحرک جهت جریان را نشان می‌دهند
   }
 
   function render(){
@@ -896,6 +895,7 @@
         let progress=(phase+i/3)%1;
         // سیم grid از Grid به Inverter رسم شده؛ جریان همیشه از اینورتر به شبکه است
         if(key==='grid')progress=1-progress;
+        // سیم pv از پنل (راست) به اینورتر (چپ) رسم شده؛ جریان در جهت طبیعی است
         const p=w.flow.getPointAtLength(progress*len);
         const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
         c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',3.1);
